@@ -126,7 +126,7 @@
             3D Immune Microenvironment Explorer
           </h1>
           <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            5 PRRs • 2-Signal NLRP3 • 6 Cells
+            5 PRRs + Helminth • 8 Cells (B-Cell Ig CSR)
           </span>
         </div>
         <p class="text-[10px] text-slate-400 hidden lg:block">
@@ -144,6 +144,7 @@
         <button onclick="applyScenario('nlrp3')" id="top-scen-nlrp3" class="px-2 py-1 rounded-md text-[10px] font-medium text-rose-300 hover:bg-slate-800 transition">NLRP3 (LPS + ATP)</button>
         <button onclick="applyScenario('atp_only')" id="top-scen-atp_only" class="px-2 py-1 rounded-md text-[10px] font-medium text-amber-300 hover:bg-slate-800 transition">ATP Only (No Priming)</button>
         <button onclick="applyScenario('viral')" id="top-scen-viral" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-violet-300 transition">Viral (DNA/RNA)</button>
+        <button onclick="applyScenario('helminth')" id="top-scen-helminth" class="px-2 py-1 rounded-md text-[10px] font-medium text-orange-300 hover:bg-slate-800 transition">Helminth (IgE)</button>
       </div>
 
       <!-- Label Density Toggle -->
@@ -227,11 +228,12 @@
           <button onclick="applyScenario('fungal')" id="scen-fungal" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">Fungal (β-Glucan)</button>
           <button onclick="applyScenario('nlrp3')" id="scen-nlrp3" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-rose-300 border border-slate-800 hover:border-rose-500/50 transition">NLRP3 (LPS + ATP)</button>
           <button onclick="applyScenario('atp_only')" id="scen-atp_only" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/50 transition">ATP Only (No Priming)</button>
-          <button onclick="applyScenario('viral')" id="scen-viral" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-violet-500/50 transition">Viral (DNA / RNA)</button>
+          <button onclick="applyScenario('viral')" id="scen-viral" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-violet-500/50 transition">Viral (DNA / RNA)</button>
+          <button onclick="applyScenario('helminth')" id="scen-helminth" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-orange-300 border border-slate-800 hover:border-orange-500/50 transition">Helminth (IgE)</button>
         </div>
       </details>
 
-      <!-- SUBSECTION 2: STIMULI & PATHWAY VISIBILITY (SHOW | GHOST | HIDE + SIGNAL 2 TOGGLE) -->
+      <!-- SUBSECTION 2: STIMULI & PATHWAY VISIBILITY (SHOW | GHOST | HIDE + SIGNAL 2 + CD40L TOGGLES) -->
       <details open class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2">
         <summary class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300">
           <span>Stimuli &amp; Pathway Visibility</span>
@@ -256,9 +258,27 @@
             </button>
           </div>
 
+          <!-- Dedicated T-Cell Help: CD40L-CD40 Co-Stimulation Switch -->
+          <div class="p-2 rounded-lg bg-slate-950 border border-pink-500/35 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-pink-200 flex items-center gap-1">
+                <span>🤝 T-Cell Help: CD40L–CD40</span>
+              </div>
+              <div id="cd40l-subtext" class="text-[9px] text-pink-300 truncate">ON — Licenses B-cell AID class switch</div>
+            </div>
+            <button
+              id="btn-cd40l-toggle"
+              onclick="toggleCd40l()"
+              aria-pressed="true"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-pink-600 text-white border border-pink-400 shadow-md shadow-pink-600/30 shrink-0 transition"
+            >
+              ON
+            </button>
+          </div>
+
           <div class="flex justify-end">
             <button onclick="setAllPathwaysMode('show')" class="text-[9px] font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 transition">
-              Show All 5 PRRs
+              Show All Pathways
             </button>
           </div>
           <div id="pathway-filter-rows" class="space-y-1.5"></div>
@@ -282,6 +302,9 @@
           <button onclick="applyPerturbationPreset('sting')" id="preset-sting" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">STING⁻/⁻</button>
           <button onclick="applyPerturbationPreset('tnfr1')" id="preset-tnfr1" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Endothelial TNFR1⁻/⁻</button>
           <button onclick="applyPerturbationPreset('jak')" id="preset-jak" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Bystander JAK1/2 Inhib.</button>
+          <button onclick="applyPerturbationPreset('cd40l')" id="preset-cd40l" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-pink-300 border border-slate-800 hover:border-rose-500/50 transition">CD40L⁻/⁻ (Hyper-IgM)</button>
+          <button onclick="applyPerturbationPreset('cd40')" id="preset-cd40" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-pink-300 border border-slate-800 hover:border-rose-500/50 transition">CD40⁻/⁻ (Hyper-IgM)</button>
+          <button onclick="applyPerturbationPreset('aid')" id="preset-aid" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-pink-300 border border-slate-800 hover:border-rose-500/50 transition">B Cell AID⁻/⁻ (Hyper-IgM Type 2)</button>
         </div>
       </details>
     </div>
@@ -400,6 +423,24 @@
             </div>
             <p id="desc-nk" class="text-[9.5px] text-slate-400 truncate">IL-12 + IL-18 → IFN-γ return</p>
           </div>
+
+          <!-- 9. Mast Cell Type 2 Helminth Sentinel -->
+          <div class="px-2 py-1 rounded-lg bg-slate-950/90 border border-orange-500/30">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-orange-200">9. Mast Cell (Type 2)</span>
+              <span id="status-mast" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">IL-4 / IL-13</span>
+            </div>
+            <p id="desc-mast" class="text-[9.5px] text-slate-400 truncate">Helminth → GATA3 → IL-4/13</p>
+          </div>
+
+          <!-- 10. B Cell Immunoglobulin Class-Switch Output -->
+          <div class="px-2 py-1 rounded-lg bg-slate-950/90 border border-pink-500/30">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-pink-200">10. B Cell Ig Output</span>
+              <span id="status-bcell" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">IgG2 + IgA/G1 + IgE</span>
+            </div>
+            <p id="desc-bcell" class="text-[9.5px] text-slate-400 truncate">CD40L-CD40 + IFN/IL-6/IL-4 CSR</p>
+          </div>
         </div>
       </details>
 
@@ -511,6 +552,8 @@
     <button onclick="flyToCamera('epi')" id="cam-epi" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Epithelial</button>
     <button onclick="flyToCamera('nk')" id="cam-nk" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">NK Loop</button>
     <button onclick="flyToCamera('tcell')" id="cam-tcell" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">CD4⁺ T Cell</button>
+    <button onclick="flyToCamera('bcell')" id="cam-bcell" class="px-2 py-1 rounded-xl text-[10px] font-medium text-pink-300/90 hover:bg-slate-800 shrink-0 transition">B Cell (Ig)</button>
+    <button onclick="flyToCamera('mast')" id="cam-mast" class="px-2 py-1 rounded-xl text-[10px] font-medium text-orange-300/90 hover:bg-slate-800 shrink-0 transition">Mast (Type 2)</button>
   </div>
 
   <!-- MAIN APPLICATION MODULE (THREE.JS r160) -->
@@ -521,7 +564,7 @@
 
     /**
      * ============================================================================
-     * 1. PATHWAY METADATA & COLOR CONFIGURATION (5 MACROPHAGE PRRs + SHARED)
+     * 1. PATHWAY METADATA & COLOR CONFIGURATION (5 MACROPHAGE PRRs + HELMINTH + SHARED)
      * ============================================================================
      */
     const PATHWAY_META = {
@@ -559,12 +602,19 @@
         hex: 0xd946ef,
         dotClass: 'bg-fuchsia-400',
         badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35'
+      },
+      helminth: {
+        id: 'helminth',
+        label: 'Helminth (IL-4/13 → IgE)',
+        hex: 0xf97316,
+        dotClass: 'bg-orange-400',
+        badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/35'
       }
     };
 
     /**
      * ============================================================================
-     * 2. 360-DEGREE SPATIALLY SEPARATED 3D BIOLOGICAL GRAPH (5 PRRs + 6 CELLS)
+     * 2. 360-DEGREE SPATIALLY SEPARATED 3D BIOLOGICAL GRAPH (5 PRRs + 8 CELLS)
      *    Central Macrophage Radius = 14.8 centered at (0, 0, 0)
      * ============================================================================
      */
@@ -868,7 +918,6 @@
 
         // =========================================================================
         // SECTOR 3: RIG-I / MAVS (Viral dsRNA — Mid-Right / Back-Right Quadrant)
-        //           Completely opposite side of the macrophage from Dectin-1!
         // =========================================================================
         {
           id: 'viral_dsrna',
@@ -1237,14 +1286,14 @@
           shortLabel: 'Secreted IL-6',
           pathway: 'shared',
           cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Rim (Lower-Front-Left → Th17)',
+          compartment: 'Secretory Rim (Lower-Front-Left → Th17 & B Cell)',
           shape: 'cytokine',
           keyNode: false,
           pos: [-11.5, -6.8, 5.2],
           radius: 0.66,
           ptm: 'NF-κB / AP-1-Driven Classical Secretion',
-          mechanism: 'Co-operates with IL-23 and IL-1β to activate gp130/STAT3 in naive CD4⁺ T cells during Th17 polarization.',
-          knockoutPhenotype: 'Attenuates acute-phase response and Th17 co-stimulation.'
+          mechanism: 'Co-operates with IL-23 and IL-1β to activate gp130/STAT3 in naive CD4⁺ T cells during Th17 polarization and promotes B-cell IgA/IgG1 switching.',
+          knockoutPhenotype: 'Attenuates acute-phase response, Th17 co-stimulation, and B-cell mucosal IgA/IgG1 support.'
         },
         {
           id: 'sec_il23_il6',
@@ -1297,14 +1346,14 @@
           shortLabel: 'Secreted IFN-β',
           pathway: 'shared',
           cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Rim (Upper-Back-Right → Epithelium)',
+          compartment: 'Secretory Rim (Upper-Back-Right → Epithelium & B Cell)',
           shape: 'cytokine',
           keyNode: true,
           pos: [8.8, 9.8, -6.2],
           radius: 0.72,
           ptm: 'ER–Golgi Classical Exocytosis',
-          mechanism: 'Exported from the macrophage following TLR4-TRIF, cGAS-STING, or RIG-I-MAVS activation toward Bystander Epithelial IFNAR1/2.',
-          knockoutPhenotype: 'Leaves Bystander Epithelial Cells unprotected against viral spread.'
+          mechanism: 'Exported from the macrophage following TLR4-TRIF, cGAS-STING, or RIG-I-MAVS activation toward Bystander Epithelial and B-Cell IFNAR1/2.',
+          knockoutPhenotype: 'Leaves Bystander Epithelial Cells unprotected against viral spread and reduces B-cell IgG2a/2c switching.'
         },
         {
           id: 'sec_il1b_18',
@@ -1544,19 +1593,19 @@
           name: 'NK Secreted IFN-γ (Bidirectional Return)',
           shortLabel: 'NK Secreted IFN-γ',
           pathway: 'shared',
-          cellType: 'NK Cell → Macrophage Feedback',
+          cellType: 'NK Cell → Macrophage & B Cell',
           compartment: 'Secretory Synapse',
           shape: 'cytokine',
           keyNode: true,
           pos: [18.8, -9.8, 3.8],
           radius: 0.74,
           ptm: 'Antiparallel Homodimer Paracrine Feedback',
-          mechanism: 'NK cell secretes Type II Interferon (IFN-γ) back across the interstitial space onto Macrophage IFNGR1/2.',
-          knockoutPhenotype: 'Macrophage lacks classical M1 IFN-γ licensing.'
+          mechanism: 'NK cell secretes Type II Interferon (IFN-γ) back across the interstitial space onto Macrophage IFNGR1/2 and B-Cell IFNGR.',
+          knockoutPhenotype: 'Macrophage lacks classical M1 IFN-γ licensing and B-cell IgG2a/2c switching is reduced.'
         },
 
         // =========================================================================
-        // RESPONDER CELL 5: NAIVE CD4+ T CELL (Bottom-Front-Left, Th1 vs Th17)
+        // RESPONDER CELL 5: NAIVE CD4+ T CELL (Bottom-Front-Left, Th1 vs Th17 + CD40L)
         // =========================================================================
         {
           id: 'tc_il12r',
@@ -1586,7 +1635,7 @@
           pos: [-4.8, -18.2, 12.2],
           radius: 0.74,
           ptm: 'STAT4 → TBX21 (T-bet) Master Regulator Induction',
-          mechanism: 'STAT4 induces T-bet, remodeling the IFNG locus to generate IFN-γ-producing Th1 cells.',
+          mechanism: 'STAT4 induces T-bet, remodeling the IFNG locus to generate IFN-γ-producing Th1 cells that instruct B-cell IgG2a/2c switching.',
           knockoutPhenotype: 'Susceptibility to intracellular bacteria and viruses.'
         },
         {
@@ -1617,8 +1666,201 @@
           pos: [-9.2, -17.6, 11.6],
           radius: 0.76,
           ptm: 'STAT3 Tyr705 Phospho → RORC (RORγt) Transcription',
-          mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A and IL-22 secretion for antifungal barrier immunity.',
+          mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A and IL-22 secretion for antifungal barrier immunity and mucosal IgA help.',
           knockoutPhenotype: 'Collapses when macrophage CARD9 is knocked out due to loss of IL-23 secretion.'
+        },
+        {
+          id: 'tc_cd40l',
+          name: 'CD40L (CD154) T-Helper Co-Stimulatory Ligand',
+          shortLabel: 'T Cell CD40L (CD154)',
+          pathway: 'shared',
+          cellType: 'Activated CD4⁺ Helper T Cell',
+          compartment: 'T–B Cognate Synapse Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-2.7, -15.9, 11.0],
+          radius: 0.72,
+          ptm: 'TCR / Cytokine-Induced Surface CD154 Homotrimer',
+          mechanism: 'Up-regulated on activated CD4⁺ T helper / Tfh cells to engage B-cell CD40, providing the obligate second signal for germinal center formation and AID class-switch recombination.',
+          knockoutPhenotype: 'X-Linked Hyper-IgM Syndrome (Type 1, CD40LG deficiency): normal/elevated serum IgM with severe absence of IgG, IgA, and IgE.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 6: B CELL — CD40 + CYTOKINE-DIRECTED Ig CLASS SWITCHING
+        // =========================================================================
+        {
+          id: 'bcell_cd40',
+          name: 'B Cell CD40 Receptor (TNFRSF5)',
+          shortLabel: 'B Cell CD40',
+          pathway: 'shared',
+          cellType: 'Follicular / Extrafollicular B Cell',
+          compartment: 'T–B Cognate Synapse Membrane (Left)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [3.7, -16.1, 10.8],
+          radius: 0.74,
+          ptm: 'CD40L-Induced TRAF2/3/6 Recruitment & NF-κB Activation',
+          mechanism: 'Engages T-cell CD40L (CD154) to activate canonical and non-canonical NF-κB, inducing AICDA (AID) transcription required for all T-dependent immunoglobulin class switching.',
+          knockoutPhenotype: 'Autosomal Recessive Hyper-IgM Syndrome (Type 3, CD40 deficiency): B cells cannot activate AID and remain locked in IgM secretion.'
+        },
+        {
+          id: 'bcell_receptors',
+          name: 'B Cell IFNGR / IFNAR / IL-6R (Type 1/17 Cues)',
+          shortLabel: 'B Cell IFNGR / IL-6R',
+          pathway: 'shared',
+          cellType: 'Follicular / Extrafollicular B Cell',
+          compartment: 'B Cell Plasma Membrane (Upper-Left)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [5.6, -13.8, 9.6],
+          radius: 0.7,
+          ptm: 'STAT1 / STAT3 Germline Iγ2a/c & Iα/Iγ1 Promoter Opening',
+          mechanism: 'Integrates local IFN-γ (NK/Th1), Type I IFN-β (MΦ), IL-6 (MΦ), and Th17 mucosal help to open Iγ2a/2c and Iα/Iγ1 switch regions.',
+          knockoutPhenotype: 'Loss of Type 1/17 cytokine direction impairs IgG2a/2c and mucosal IgA class switching.'
+        },
+        {
+          id: 'bcell_il4r',
+          name: 'B Cell IL-4Rα / IL-13Rα1 (Type 2 Helminth Cues)',
+          shortLabel: 'B Cell IL-4Rα / STAT6',
+          pathway: 'helminth',
+          cellType: 'Follicular / Extrafollicular B Cell',
+          compartment: 'B Cell Plasma Membrane (Upper-Right)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [10.4, -14.0, 9.8],
+          radius: 0.72,
+          ptm: 'JAK1 / JAK3 → STAT6 Tyr641 Dimerization → Iε Promoter',
+          mechanism: 'Binds Mast Cell-secreted IL-4 and IL-13, phosphorylating STAT6 to open the germline epsilon (Iε) switch region for IgE recombination.',
+          knockoutPhenotype: 'STAT6 or IL-4Rα loss abolishes helminth-induced IgE production.'
+        },
+        {
+          id: 'bcell_aid',
+          name: 'AID (Activation-Induced Cytidine Deaminase)',
+          shortLabel: 'AID (Switch Recombinase)',
+          pathway: 'shared',
+          cellType: 'Follicular / Extrafollicular B Cell',
+          compartment: 'B Cell Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [7.6, -16.4, 10.6],
+          radius: 0.7,
+          ptm: 'CD40-Licensed Cytidine Deamination at Sμ & Downstream S Regions',
+          mechanism: 'Requires obligate CD40L–CD40 NF-κB induction plus cytokine-opened switch regions to execute DNA double-strand break repair for IgG, IgA, or IgE.',
+          knockoutPhenotype: 'AID deficiency causes Hyper-IgM Syndrome Type 2: total absence of IgG, IgA, and IgE despite intact CD40L–CD40 and cytokine signals.'
+        },
+        {
+          id: 'bcell_igg2',
+          name: 'Plasma Cell IgG2a / IgG2c (Antiviral & Opsonizing)',
+          shortLabel: 'IgG2a/2c (IFN-γ/β)',
+          pathway: 'shared',
+          cellType: 'B Cell → IgG2 Plasma Cell',
+          compartment: 'B Cell Secretory Pole (Right)',
+          shape: 'effector',
+          keyNode: true,
+          pos: [11.0, -17.8, 11.0],
+          radius: 0.74,
+          ptm: 'CD40 + IFN-γ / IFN-β (STAT1/T-bet) → Sμ–Sγ2a/2c Switch',
+          mechanism: 'Type I (IFN-β) and Type II (IFN-γ) interferons combined with CD40 licensing switch B cells to complement-fixing, FcγR-binding IgG2a/2c.',
+          knockoutPhenotype: 'Lost when CD40L/CD40/AID is blocked or when IFN-γ and IFN-β are absent.'
+        },
+        {
+          id: 'bcell_iga_igg1',
+          name: 'Plasma Cell IgA & IgG1/3 (Mucosal & Antifungal)',
+          shortLabel: 'IgA & IgG1/3 (IL-6/Th17)',
+          pathway: 'shared',
+          cellType: 'B Cell → IgA/IgG1 Plasma Cell',
+          compartment: 'B Cell Secretory Pole (Left)',
+          shape: 'effector',
+          keyNode: true,
+          pos: [4.8, -18.8, 11.6],
+          radius: 0.74,
+          ptm: 'CD40 + IL-6 (STAT3) + Th17 Help → Sμ–Sα / Sγ1 Switch',
+          mechanism: 'Macrophage IL-6 and Dectin-1/CARD9-driven Th17 mucosal cues plus CD40 licensing generate secretory IgA and neutralizing IgG1/3.',
+          knockoutPhenotype: 'Lost in Hyper-IgM (CD40L/CD40/AID KO) or severely reduced when IL-6/CARD9 Th17 help is absent.'
+        },
+        {
+          id: 'bcell_ige',
+          name: 'Plasma Cell IgE (Anti-Helminth & Mast Cell Arming)',
+          shortLabel: 'IgE (IL-4 / IL-13)',
+          pathway: 'helminth',
+          cellType: 'B Cell → IgE Plasma Cell',
+          compartment: 'B Cell Secretory Pole (Bottom-Front)',
+          shape: 'effector',
+          keyNode: true,
+          pos: [8.0, -19.4, 12.6],
+          radius: 0.78,
+          ptm: 'CD40 (NF-κB) + IL-4/IL-13 (STAT6) → Sμ–Sε Switch',
+          mechanism: 'Synergy between CD40L–CD40 NF-κB and Mast Cell IL-4/IL-13 STAT6 drives sequential Sμ–Sε recombination to secrete high-affinity IgE.',
+          knockoutPhenotype: 'Abolished when Helminth/Mast Cell IL-4/13, IL-4Rα/STAT6, or CD40L–CD40–AID is blocked.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 7: TISSUE MAST CELL — HELMINTH SENSING & IL-4/IL-13 (Right)
+        // =========================================================================
+        {
+          id: 'helminth_ag',
+          name: 'Helminth E/S Proteases & Alarmins',
+          shortLabel: 'Helminth E/S Antigens',
+          pathway: 'helminth',
+          cellType: 'Extracellular Helminth Parasite Cue',
+          compartment: 'Extracellular Space (Right Rim)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [28.8, 2.4, 9.8],
+          radius: 0.68,
+          ptm: 'Excretory-Secretory Cysteine Proteases & Chitin Alarmins',
+          mechanism: 'Tissue-invading helminths release excretory-secretory (E/S) proteases and trigger epithelial IL-33/TSLP alarmins sensed by resident Mast Cells.',
+          knockoutPhenotype: 'Loss of Type 2 helminth innate sensing and IgE class-switch instruction.'
+        },
+        {
+          id: 'mast_sensor',
+          name: 'Mast Cell PAR-2 / ST2 (IL-33R) / TLR2',
+          shortLabel: 'Mast PAR-2 / ST2',
+          pathway: 'helminth',
+          cellType: 'Tissue Mast Cell (Type 2 Sentinel)',
+          compartment: 'Mast Cell Plasma Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [26.4, 0.2, 9.0],
+          radius: 0.74,
+          ptm: 'Protease-Activated Receptor Cleavage & ST2 MyD88/Syk Signaling',
+          mechanism: 'Detects helminth proteases and tissue alarmins, triggering rapid Ca²⁺ flux and transcriptional activation of Type 2 cytokine loci.',
+          knockoutPhenotype: 'Impaired early innate Type 2 cytokine burst against helminth parasites.'
+        },
+        {
+          id: 'mast_gata3',
+          name: 'Mast Cell Ca²⁺ / NFAT & GATA3 (Th2 Locus)',
+          shortLabel: 'NFAT / GATA3 (IL4/IL13)',
+          pathway: 'helminth',
+          cellType: 'Tissue Mast Cell (Type 2 Sentinel)',
+          compartment: 'Mast Cell Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [23.8, -2.2, 8.2],
+          radius: 0.68,
+          ptm: 'GATA3 Chromatin Remodeling of the IL4–IL13–IL5 Locus',
+          mechanism: 'NFAT cooperates with GATA3 to open the Type 2 cytokine locus control region, driving rapid IL-4 and IL-13 synthesis.',
+          knockoutPhenotype: 'Prevents Type 2 IL-4/IL-13 transcription.'
+        },
+        {
+          id: 'mast_il4_il13',
+          name: 'Secreted IL-4 & IL-13 (Type 2 Cytokines)',
+          shortLabel: 'Secreted IL-4 & IL-13',
+          pathway: 'helminth',
+          cellType: 'Mast Cell → B Cell & T Cell Paracrine',
+          compartment: 'Mast Cell Secretory Granule Exit',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [20.6, -4.6, 8.8],
+          radius: 0.76,
+          ptm: 'Degranulation & De Novo Type 2 Cytokine Exocytosis',
+          mechanism: 'Diffuses across the interstitial space to engage B-cell IL-4Rα/IL-13Rα1 (driving STAT6 → IgE) and reinforce CD4⁺ Th2 helper polarization.',
+          knockoutPhenotype: 'Complete loss of B-cell IgE class-switch recombination.'
         }
       ],
       edges: [
@@ -1687,7 +1929,7 @@
         { id: 'e_sh_11', source: 'mf_ap1', target: 'sec_il12', pathway: 'tlr4', type: 'secrete' },
         { id: 'e_sh_12', source: 'mf_irf3', target: 'sec_ifnb', pathway: 'shared', type: 'secrete' },
 
-        // --- EXTRACELLULAR PARACRINE BRIDGES TO 5 RESPONDER CELLS ---
+        // --- EXTRACELLULAR PARACRINE BRIDGES TO RESPONDER CELLS ---
         { id: 'e_para_ec_tnf', source: 'sec_tnf', target: 'ec_tnfr1', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf59e0b },
         { id: 'e_para_ec_il1', source: 'sec_il1b_18', target: 'ec_tnfr1', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
         { id: 'e_ec_1', source: 'ec_tnfr1', target: 'ec_ikk_nfkb', pathway: 'shared', type: 'translocate' },
@@ -1716,7 +1958,32 @@
         { id: 'e_para_tc_il23', source: 'sec_il23_il6', target: 'tc_il23r_1r', pathway: 'dectin1', type: 'paracrine', cytokineColor: 0x10b981 },
         { id: 'e_para_tc_il6', source: 'sec_il6', target: 'tc_il23r_1r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x34d399 },
         { id: 'e_para_tc_il1b', source: 'sec_il1b_18', target: 'tc_il23r_1r', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
-        { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'dectin1', type: 'translocate' }
+        { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'dectin1', type: 'translocate' },
+
+        // --- HELMINTH -> MAST CELL TYPE 2 (IL-4 / IL-13) CASCADE ---
+        { id: 'e_hel_1', source: 'helminth_ag', target: 'mast_sensor', pathway: 'helminth', type: 'activate' },
+        { id: 'e_hel_2', source: 'mast_sensor', target: 'mast_gata3', pathway: 'helminth', type: 'translocate' },
+        { id: 'e_hel_3', source: 'mast_gata3', target: 'mast_il4_il13', pathway: 'helminth', type: 'secrete' },
+
+        // --- T-CELL CD40L -> B-CELL CD40 CO-STIMULATORY SYNAPSE (OBLIGATE FOR CSR) ---
+        { id: 'e_tc_th1_cd40l', source: 'tc_th1', target: 'tc_cd40l', pathway: 'shared', type: 'activate' },
+        { id: 'e_tc_th17_cd40l', source: 'tc_th17', target: 'tc_cd40l', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_para_tc_il4', source: 'mast_il4_il13', target: 'tc_cd40l', pathway: 'helminth', type: 'paracrine', cytokineColor: 0xf97316 },
+        { id: 'e_syn_cd40', source: 'tc_cd40l', target: 'bcell_cd40', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf472b6 },
+        { id: 'e_bc_cd40_aid', source: 'bcell_cd40', target: 'bcell_aid', pathway: 'shared', type: 'activate' },
+
+        // --- PARACRINE CYTOKINE CUES TO B CELL & Ig CLASS SWITCHING ---
+        { id: 'e_para_bc_ifng_nk', source: 'nk_ifng_sec', target: 'bcell_receptors', pathway: 'shared', type: 'paracrine', cytokineColor: 0x34d399 },
+        { id: 'e_para_bc_ifng_th1', source: 'tc_th1', target: 'bcell_receptors', pathway: 'shared', type: 'paracrine', cytokineColor: 0x818cf8 },
+        { id: 'e_para_bc_ifnb', source: 'sec_ifnb', target: 'bcell_receptors', pathway: 'shared', type: 'paracrine', cytokineColor: 0x06b6d4 },
+        { id: 'e_para_bc_il6', source: 'sec_il6', target: 'bcell_receptors', pathway: 'shared', type: 'paracrine', cytokineColor: 0x34d399 },
+        { id: 'e_para_bc_th17', source: 'tc_th17', target: 'bcell_receptors', pathway: 'dectin1', type: 'paracrine', cytokineColor: 0x10b981 },
+        { id: 'e_para_bc_il4', source: 'mast_il4_il13', target: 'bcell_il4r', pathway: 'helminth', type: 'paracrine', cytokineColor: 0xf97316 },
+        { id: 'e_bc_1', source: 'bcell_receptors', target: 'bcell_aid', pathway: 'shared', type: 'translocate' },
+        { id: 'e_bc_il4_aid', source: 'bcell_il4r', target: 'bcell_aid', pathway: 'helminth', type: 'translocate' },
+        { id: 'e_bc_2_igg2', source: 'bcell_aid', target: 'bcell_igg2', pathway: 'shared', type: 'activate' },
+        { id: 'e_bc_2_iga', source: 'bcell_aid', target: 'bcell_iga_igg1', pathway: 'shared', type: 'activate' },
+        { id: 'e_bc_2_ige', source: 'bcell_aid', target: 'bcell_ige', pathway: 'helminth', type: 'activate' }
       ]
     };
 
@@ -1729,13 +1996,15 @@
       selectedNodeId: null,
       hoveredNodeId: null,
       signal2Active: false,
+      cd40lActive: true,
       knockedOutIds: new Set(),
       pathwayVisibility: {
         tlr4: 'show',
         dectin1: 'show',
         nlrp3: 'show',
         cgas: 'show',
-        rigi: 'show'
+        rigi: 'show',
+        helminth: 'show'
       },
       labelMode: 'key',
       pulseEnabled: true,
@@ -1765,7 +2034,7 @@
       PATHWAY_DATA.edges = validEdges;
     }
 
-    // Recompute which nodes are visible: PRR-specific nodes follow their pathway toggle,
+    // Recompute which nodes are visible: pathway-specific nodes follow their pathway toggle,
     // while 'shared' hubs/responders are only shown if at least one visible upstream path leads to them.
     function recomputeVisibleNodes() {
       const visible = new Set();
@@ -1810,7 +2079,8 @@
         { id: 'lps', pathway: 'tlr4' },
         { id: 'beta_glucan', pathway: 'dectin1' },
         { id: 'cytosolic_dsdna', pathway: 'cgas' },
-        { id: 'viral_dsrna', pathway: 'rigi' }
+        { id: 'viral_dsrna', pathway: 'rigi' },
+        { id: 'helminth_ag', pathway: 'helminth' }
       ];
 
       for (const stim of signal1Stimuli) {
@@ -1860,6 +2130,38 @@
 
           if (edge.target === 'tc_th17') {
             if (!activeNodes.has('sec_il23_il6')) continue;
+          }
+
+          // Obligate CD40L (CD154) T-helper co-stimulation switch
+          if (edge.target === 'tc_cd40l' && !appState.cd40lActive) {
+            continue;
+          }
+
+          // B-cell AID Class-Switch Recombination requires BOTH:
+          // 1) Obligate CD40L-CD40 engagement (bcell_cd40), AND
+          // 2) At least one cytokine receptor signal (bcell_receptors or bcell_il4r)
+          if (edge.target === 'bcell_aid') {
+            const hasCd40Help = activeNodes.has('bcell_cd40');
+            const hasCytokineSignal = activeNodes.has('bcell_receptors') || activeNodes.has('bcell_il4r');
+            if (!hasCd40Help || !hasCytokineSignal) continue;
+          }
+
+          // Skew B-cell immunoglobulin class-switch branches based on active cytokine milieu:
+          // IgG2a/2c requires IFN-gamma (NK or Th1) or Type I IFN-beta;
+          // IgA & IgG1/3 requires IL-6 or Th17 mucosal help;
+          // IgE requires Mast Cell IL-4 / IL-13 via B-cell IL-4Ralpha / STAT6.
+          if (edge.target === 'bcell_igg2') {
+            const hasIfnCue = activeNodes.has('nk_ifng_sec') || activeNodes.has('tc_th1') || activeNodes.has('sec_ifnb');
+            if (!hasIfnCue) continue;
+          }
+
+          if (edge.target === 'bcell_iga_igg1') {
+            const hasMucosalOrIl6Cue = activeNodes.has('sec_il6') || activeNodes.has('tc_th17');
+            if (!hasMucosalOrIl6Cue) continue;
+          }
+
+          if (edge.target === 'bcell_ige') {
+            if (!activeNodes.has('bcell_il4r')) continue;
           }
 
           if (!activeEdges.has(edge.id)) {
@@ -2020,6 +2322,10 @@
     let epiShieldMesh = null;
     let m1HaloMesh = null;
     let neutHaloMesh = null;
+    let igg2HaloMesh = null;
+    let igaHaloMesh = null;
+    let igeHaloMesh = null;
+    let mastHaloMesh = null;
 
     const cameraAnim = {
       active: false,
@@ -2043,7 +2349,9 @@
       vascular: { pos: new THREE.Vector3(-26, 2, 14), look: new THREE.Vector3(-22.5, -1.5, -1.5) },
       epi: { pos: new THREE.Vector3(25, 18, -22), look: new THREE.Vector3(19.5, 12.6, -9.0) },
       nk: { pos: new THREE.Vector3(24, -14, 18), look: new THREE.Vector3(17.5, -11.5, 5.2) },
-      tcell: { pos: new THREE.Vector3(-8, -19, 26), look: new THREE.Vector3(-6.8, -15.8, 11.0) }
+      tcell: { pos: new THREE.Vector3(-8, -19, 26), look: new THREE.Vector3(-6.8, -15.8, 11.0) },
+      bcell: { pos: new THREE.Vector3(11, -20, 27), look: new THREE.Vector3(7.6, -16.6, 10.8) },
+      mast: { pos: new THREE.Vector3(31, 3, 21), look: new THREE.Vector3(24.2, -2.2, 8.4) }
     };
 
     function initThreeScene() {
@@ -2269,7 +2577,7 @@
       nucPoreRing.rotation.x = Math.PI / 2;
       scene.add(nucPoreRing);
 
-      // 5 SURROUNDING RESPONDER CELLS (Aligned with perimeter cytokine exit nodes)
+      // 7 SURROUNDING RESPONDER CELLS (Aligned with perimeter cytokine exit nodes)
       // 1. Vascular Endothelial Cell (Left / Front-Left)
       addResponderCellShell(new THREE.Vector3(-23.6, -2.8, 3.8), [4.6, 2.8, 3.4], 0xf59e0b, 0xb45309, [-24.6, -3.4, 5.0], 1.35);
 
@@ -2316,6 +2624,25 @@
       // 5. Naive CD4+ T Cell (Bottom-Front-Left, aligned with IL-12, IL-23 & IL-6)
       addResponderCellShell(new THREE.Vector3(-6.8, -16.4, 11.2), [4.2, 4.0, 4.0], 0x818cf8, 0x3730a3, [-7.0, -17.8, 11.8], 1.85);
 
+      // 6. B Cell (Bottom-Front-Right, receiving CD40L + IFN-γ, IFN-β, IL-6, Th17 & IL-4/13 cues)
+      addResponderCellShell(new THREE.Vector3(7.8, -16.6, 10.8), [4.4, 3.9, 3.9], 0xec4899, 0x9d174d, [7.6, -16.4, 10.6], 1.75);
+
+      // 7. Tissue Mast Cell (Right Foreground, Type 2 Helminth Sentinel -> IL-4 & IL-13)
+      const mastCenter = new THREE.Vector3(24.2, -2.2, 8.4);
+      addResponderCellShell(mastCenter, [4.2, 3.8, 3.8], 0xf97316, 0x9a3412, [23.8, -2.2, 8.2], 1.55);
+      const granuleOffsets = [
+        [-1.8, 1.3, 1.1], [-1.4, -1.5, 1.3], [1.6, 1.5, -1.0],
+        [1.9, -1.2, 1.1], [-2.1, 0.1, -1.2], [0.4, 2.0, 1.2]
+      ];
+      for (const gOff of granuleOffsets) {
+        const gran = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 12, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.42 })
+        );
+        gran.position.set(mastCenter.x + gOff[0], mastCenter.y + gOff[1], mastCenter.z + gOff[2]);
+        scene.add(gran);
+      }
+
       // Ambient Interstitial Matrix Particles
       const partCount = 180;
       const partPos = new Float32Array(partCount * 3);
@@ -2345,6 +2672,8 @@
       registerCellBanner('BYSTANDER EPITHELIUM', new THREE.Vector3(20.6, 16.7, -9.0), 'text-cyan-300 bg-cyan-950/80 border-cyan-500/40');
       registerCellBanner('NK CELL (IFN-γ LOOP)', new THREE.Vector3(18.2, -16.5, 5.6), 'text-emerald-300 bg-emerald-950/80 border-emerald-500/40');
       registerCellBanner('NAIVE CD4⁺ T CELL', new THREE.Vector3(-6.8, -21.0, 11.2), 'text-indigo-300 bg-indigo-950/80 border-indigo-500/40');
+      registerCellBanner('B CELL (Ig CLASS SWITCH)', new THREE.Vector3(7.8, -21.2, 10.8), 'text-pink-300 bg-pink-950/80 border-pink-500/40');
+      registerCellBanner('MAST CELL (TYPE 2)', new THREE.Vector3(24.2, 2.3, 8.4), 'text-orange-300 bg-orange-950/80 border-orange-500/40');
     }
 
     function addResponderCellShell(center, radii, colorHex, emissiveHex, nucCoords, nucRadius) {
@@ -2521,6 +2850,30 @@
             new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
           );
           group.add(neutHaloMesh);
+        } else if (node.id === 'bcell_igg2') {
+          igg2HaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.75 })
+          );
+          group.add(igg2HaloMesh);
+        } else if (node.id === 'bcell_iga_igg1') {
+          igaHaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.75 })
+          );
+          group.add(igaHaloMesh);
+        } else if (node.id === 'bcell_ige') {
+          igeHaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.8 })
+          );
+          group.add(igeHaloMesh);
+        } else if (node.id === 'mast_il4_il13') {
+          mastHaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.5, 0.08, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.75 })
+          );
+          group.add(mastHaloMesh);
         }
 
         const selRing = new THREE.Mesh(
@@ -2678,7 +3031,6 @@
           mat.opacity = 0.96;
           entry.koRing.material.opacity = 0;
 
-          // Distinct Primed-Only visual state (warm amber) when Signal 1 primed the pool but Signal 2 is OFF
           const isPrimedAwaitingSig2 = (node.id === 'gene_nlrp3_prime' || node.id === 'cytosolic_pro_il1') && !appState.signal2Active;
           const baseHex = isPrimedAwaitingSig2 ? 0xf59e0b : getPathwayHex(node.pathway);
           mat.color.setHex(baseHex);
@@ -2703,6 +3055,10 @@
       if (epiShieldMesh) epiShieldMesh.visible = activeNodes.has('epi_isgs') && !appState.knockedOutIds.has('epi_isgs');
       if (m1HaloMesh) m1HaloMesh.visible = activeNodes.has('mf_stat1_m1') && !appState.knockedOutIds.has('mf_stat1_m1');
       if (neutHaloMesh) neutHaloMesh.visible = activeNodes.has('neut_lfa1_ros') && !appState.knockedOutIds.has('neut_lfa1_ros');
+      if (igg2HaloMesh) igg2HaloMesh.visible = activeNodes.has('bcell_igg2') && !appState.knockedOutIds.has('bcell_igg2');
+      if (igaHaloMesh) igaHaloMesh.visible = activeNodes.has('bcell_iga_igg1') && !appState.knockedOutIds.has('bcell_iga_igg1');
+      if (igeHaloMesh) igeHaloMesh.visible = activeNodes.has('bcell_ige') && !appState.knockedOutIds.has('bcell_ige');
+      if (mastHaloMesh) mastHaloMesh.visible = activeNodes.has('mast_il4_il13') && !appState.knockedOutIds.has('mast_il4_il13');
 
       for (const [edgeId, obj] of edgeObjects.entries()) {
         const edge = obj.edge;
@@ -2944,6 +3300,63 @@
         'INACTIVE',
         'Starved of IL-12 / IL-18'
       );
+
+      // 9. Mast Cell Type 2 Helminth Sentinel
+      setStatusCard(
+        'status-mast',
+        'desc-mast',
+        has('mast_il4_il13'),
+        'IL-4 / IL-13',
+        'Helminth → GATA3 → IL-4/13 out',
+        'DORMANT',
+        'No helminth E/S alarmin signal'
+      );
+
+      // 10. B Cell Immunoglobulin Class-Switch Output
+      const hasIgg2 = has('bcell_igg2');
+      const hasIgaIgg1 = has('bcell_iga_igg1');
+      const hasIge = has('bcell_ige');
+      const bcellBadge = document.getElementById('status-bcell');
+      const bcellDesc = document.getElementById('desc-bcell');
+      if (bcellBadge && bcellDesc) {
+        const activeIsotypes = [];
+        if (hasIgg2) activeIsotypes.push('IgG2a/2c');
+        if (hasIgaIgg1) activeIsotypes.push(has('tc_th17') ? 'IgA/G1' : 'IgG1');
+        if (hasIge) activeIsotypes.push('IgE');
+
+        if (activeIsotypes.length > 0) {
+          bcellBadge.textContent = activeIsotypes.join(' + ');
+          bcellBadge.className = hasIge && activeIsotypes.length === 1
+            ? 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-orange-500/20 text-orange-300 border border-orange-500/40'
+            : 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+          if (activeIsotypes.length === 3) {
+            bcellDesc.textContent = 'CD40 + IFN-γ/β, IL-6/Th17 & IL-4/13';
+          } else if (hasIge && activeIsotypes.length === 1) {
+            bcellDesc.textContent = 'CD40 + Mast IL-4/13 (STAT6) → IgE';
+          } else if (hasIgg2 && activeIsotypes.length === 1) {
+            bcellDesc.textContent = 'CD40 + IFN-γ/β opsonizing IgG2';
+          } else if (hasIgaIgg1 && activeIsotypes.length === 1) {
+            bcellDesc.textContent = has('tc_th17') ? 'CD40 + IL-6/Th17 mucosal IgA/G1' : 'CD40 + IL-6 (low Th17 IgA)';
+          } else {
+            bcellDesc.textContent = 'CD40-licensed multi-isotype CSR';
+          }
+        } else {
+          bcellBadge.textContent = 'IgM ONLY (Hyper-IgM)';
+          bcellBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          if (appState.knockedOutIds.has('tc_cd40l')) {
+            bcellDesc.textContent = 'CD40L⁻/⁻ → X-Linked Hyper-IgM (Type 1)';
+          } else if (appState.knockedOutIds.has('bcell_cd40')) {
+            bcellDesc.textContent = 'CD40⁻/⁻ → Autosomal Hyper-IgM (Type 3)';
+          } else if (appState.knockedOutIds.has('bcell_aid')) {
+            bcellDesc.textContent = 'AID⁻/⁻ → Hyper-IgM (Type 2, no CSR)';
+          } else if (!appState.cd40lActive || !has('bcell_cd40')) {
+            bcellDesc.textContent = 'Missing CD40L–CD40 T-cell help (IgM)';
+          } else {
+            bcellDesc.textContent = 'Awaiting cytokine switch direction';
+          }
+        }
+      }
     }
 
     function setStatusCard(badgeId, descId, isActive, onLabel, onText, offLabel, offText) {
@@ -2972,8 +3385,8 @@
             </p>
             <div class="pt-1 flex flex-wrap justify-center gap-1">
               <button onclick="selectNode3D('tlr4_surf', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition">TLR4 / MD-2</button>
-              <button onclick="selectNode3D('card9_cbm', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition">CARD9 Complex</button>
-              <button onclick="selectNode3D('nlrp3_speck', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 transition">NLRP3 Speck</button>
+              <button onclick="selectNode3D('bcell_cd40', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-pink-500/15 text-pink-300 border border-pink-500/35 hover:bg-pink-500/25 transition">B Cell CD40</button>
+              <button onclick="selectNode3D('bcell_ige', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/35 hover:bg-orange-500/25 transition">IgE (IL-4/13)</button>
             </div>
           </div>
         `;
@@ -3012,6 +3425,10 @@
           }
         } else if (['atp_damp', 'p2x7_kefflux', 'mt_ros'].includes(node.id) && !appState.signal2Active) {
           inactiveReason = '○ INACTIVE — Signal 2 OFF';
+        } else if (['bcell_aid', 'bcell_igg2', 'bcell_iga_igg1', 'bcell_ige'].includes(node.id) && !activeNodes.has('bcell_cd40')) {
+          inactiveReason = '○ HYPER-IgM — Needs CD40L–CD40 Help';
+        } else if (node.id === 'tc_cd40l' && !appState.cd40lActive) {
+          inactiveReason = '○ INACTIVE — CD40L Switch OFF';
         }
       }
 
@@ -3108,7 +3525,7 @@
      */
     function renderPathwayFilterPanel() {
       const containerEl = document.getElementById('pathway-filter-rows');
-      const keys = ['tlr4', 'dectin1', 'nlrp3', 'cgas', 'rigi'];
+      const keys = ['tlr4', 'dectin1', 'nlrp3', 'cgas', 'rigi', 'helminth'];
 
       containerEl.innerHTML = keys.map(k => {
         const meta = PATHWAY_META[k];
@@ -3136,7 +3553,7 @@
                 <button onclick="setPathwayMode('${k}', 'ghost')" class="${btnClass('ghost')}">Ghost</button>
                 <button onclick="setPathwayMode('${k}', 'hide')" class="${btnClass('hide')}">Hide</button>
               </div>
-              <button onclick="soloPathway('${k}')" title="Isolate this PRR" class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              <button onclick="soloPathway('${k}')" title="Isolate this pathway" class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
                 Solo
               </button>
             </div>
@@ -3161,12 +3578,16 @@
           dectin1: 'hide',
           nlrp3: 'show',
           cgas: 'hide',
-          rigi: 'hide'
+          rigi: 'hide',
+          helminth: 'hide'
         };
         appState.selectedNodeId = 'nlrp3_speck';
       } else {
         for (const k of Object.keys(appState.pathwayVisibility)) {
           appState.pathwayVisibility[k] = k === pathwayKey ? 'show' : 'hide';
+        }
+        if (pathwayKey === 'helminth') {
+          appState.selectedNodeId = 'mast_il4_il13';
         }
       }
       appState.activeScenario = '';
@@ -3214,34 +3635,68 @@
       renderInspectorDrawer();
     }
 
+    function updateCd40lUI() {
+      const btn = document.getElementById('btn-cd40l-toggle');
+      const sub = document.getElementById('cd40l-subtext');
+      if (!btn || !sub) return;
+      btn.setAttribute('aria-pressed', String(appState.cd40lActive));
+      if (appState.cd40lActive) {
+        btn.textContent = 'ON';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-pink-600 text-white border border-pink-400 shadow-md shadow-pink-600/30 shrink-0 transition';
+        sub.textContent = 'ON — Licenses B-cell AID class switch';
+        sub.className = 'text-[9px] text-pink-300 truncate';
+      } else {
+        btn.textContent = 'OFF';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-slate-800 text-slate-300 border border-slate-700 hover:border-pink-500/60 shrink-0 transition';
+        sub.textContent = 'OFF — Hyper-IgM (no CSR)';
+        sub.className = 'text-[9px] text-rose-300 truncate';
+      }
+    }
+
+    function toggleCd40l(forceState) {
+      appState.cd40lActive = typeof forceState === 'boolean' ? forceState : !appState.cd40lActive;
+      appState.activeScenario = '';
+      updateCd40lUI();
+      updateScenarioButtons();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
     function applyScenario(scenario) {
       appState.activeScenario = scenario;
       if (scenario === 'all') {
         appState.signal2Active = false;
-        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'show', nlrp3: 'show', cgas: 'show', rigi: 'show' };
+        appState.cd40lActive = true;
+        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'show', nlrp3: 'show', cgas: 'show', rigi: 'show', helminth: 'show' };
       } else if (scenario === 'nlrp3') {
         appState.signal2Active = true;
-        appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide', helminth: 'hide' };
         appState.selectedNodeId = 'nlrp3_speck';
       } else if (scenario === 'atp_only') {
         appState.signal2Active = true;
-        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide', helminth: 'hide' };
         appState.selectedNodeId = 'nlrp3_speck';
       } else if (scenario === 'bacterial') {
         appState.signal2Active = false;
-        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide', helminth: 'hide' };
         appState.selectedNodeId = 'tlr4_surf';
       } else if (scenario === 'fungal') {
         appState.signal2Active = false;
-        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'show', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'show', nlrp3: 'show', cgas: 'hide', rigi: 'hide', helminth: 'hide' };
         appState.selectedNodeId = 'card9_cbm';
       } else if (scenario === 'viral') {
         appState.signal2Active = false;
-        appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'ghost', cgas: 'show', rigi: 'show' };
+        appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'ghost', cgas: 'show', rigi: 'show', helminth: 'hide' };
         appState.selectedNodeId = 'cgas';
+      } else if (scenario === 'helminth') {
+        appState.signal2Active = false;
+        appState.cd40lActive = true;
+        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'hide', nlrp3: 'hide', cgas: 'hide', rigi: 'hide', helminth: 'show' };
+        appState.selectedNodeId = 'bcell_ige';
       }
 
       updateSignal2UI();
+      updateCd40lUI();
       updateScenarioButtons();
       renderPathwayFilterPanel();
       sync3DVisualState();
@@ -3249,22 +3704,26 @@
     }
 
     function updateScenarioButtons() {
-      ['all', 'nlrp3', 'atp_only', 'bacterial', 'fungal', 'viral'].forEach(s => {
+      ['all', 'nlrp3', 'atp_only', 'bacterial', 'fungal', 'viral', 'helminth'].forEach(s => {
         const leftBtn = document.getElementById(`scen-${s}`);
         if (leftBtn) {
-          const spanClass = (s === 'all' || s === 'viral') ? 'col-span-2 ' : '';
+          const spanClass = s === 'all' ? 'col-span-2 ' : '';
           if (appState.activeScenario === s) {
             leftBtn.className = spanClass + (s === 'nlrp3'
               ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-rose-600 text-white transition'
               : s === 'atp_only'
                 ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white transition'
-                : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition');
+                : s === 'helminth'
+                  ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-orange-600 text-white transition'
+                  : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition');
           } else {
             leftBtn.className = spanClass + (s === 'nlrp3'
               ? 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-rose-300 border border-slate-800 hover:border-rose-500/50 transition'
               : s === 'atp_only'
                 ? 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/50 transition'
-                : 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition');
+                : s === 'helminth'
+                  ? 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-orange-300 border border-slate-800 hover:border-orange-500/50 transition'
+                  : 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition');
           }
         }
 
@@ -3275,13 +3734,17 @@
               ? 'px-2 py-1 rounded-md text-[10px] font-semibold bg-rose-600 text-white transition'
               : s === 'atp_only'
                 ? 'px-2 py-1 rounded-md text-[10px] font-semibold bg-amber-600 text-white transition'
-                : 'px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition';
+                : s === 'helminth'
+                  ? 'px-2 py-1 rounded-md text-[10px] font-semibold bg-orange-600 text-white transition'
+                  : 'px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition';
           } else {
             topBtn.className = s === 'nlrp3'
               ? 'px-2 py-1 rounded-md text-[10px] font-medium text-rose-300 hover:bg-slate-800 transition'
               : s === 'atp_only'
                 ? 'px-2 py-1 rounded-md text-[10px] font-medium text-amber-300 hover:bg-slate-800 transition'
-                : 'px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-white transition';
+                : s === 'helminth'
+                  ? 'px-2 py-1 rounded-md text-[10px] font-medium text-orange-300 hover:bg-slate-800 transition'
+                  : 'px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-white transition';
           }
         }
       });
@@ -3447,7 +3910,10 @@
         vx765: 'caspase1',
         sting: 'golgi_sting',
         tnfr1: 'ec_tnfr1',
-        jak: 'epi_jak_isgf3'
+        jak: 'epi_jak_isgf3',
+        cd40l: 'tc_cd40l',
+        cd40: 'bcell_cd40',
+        aid: 'bcell_aid'
       };
 
       const targetId = map[preset];
@@ -3464,16 +3930,17 @@
     }
 
     function updatePerturbationButtons() {
-      ['wt', 'myd88', 'cd14', 'card9', 'syk', 'vx765', 'sting', 'tnfr1', 'jak'].forEach(p => {
+      ['wt', 'myd88', 'cd14', 'card9', 'syk', 'vx765', 'sting', 'tnfr1', 'jak', 'cd40l', 'cd40', 'aid'].forEach(p => {
         const btn = document.getElementById(`preset-${p}`);
         if (!btn) return;
-        const spanClass = p === 'wt' ? 'col-span-2 ' : '';
+        const spanClass = (p === 'wt' || p === 'aid') ? 'col-span-2 ' : '';
         if (appState.activePreset === p) {
           btn.className = spanClass + (p === 'wt'
             ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition'
             : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-rose-600 text-white transition');
         } else {
-          btn.className = spanClass + 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition';
+          const textTint = ['cd40l', 'cd40', 'aid'].includes(p) ? 'text-pink-300' : 'text-slate-300';
+          btn.className = spanClass + `px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 ${textTint} border border-slate-800 hover:border-rose-500/50 transition`;
         }
       });
     }
@@ -3487,12 +3954,14 @@
       cameraAnim.targetLook.copy(target.look);
       cameraAnim.active = true;
 
-      ['overview', 'macrophage', 'tlr4', 'dectin1', 'cgas', 'rigi', 'nlrp3', 'nucleus', 'vascular', 'epi', 'nk', 'tcell'].forEach(k => {
+      ['overview', 'macrophage', 'tlr4', 'dectin1', 'cgas', 'rigi', 'nlrp3', 'nucleus', 'vascular', 'epi', 'nk', 'tcell', 'bcell', 'mast'].forEach(k => {
         const btn = document.getElementById(`cam-${k}`);
         if (!btn) return;
-        btn.className = k === presetKey
-          ? 'px-2 py-1 rounded-xl text-[10px] font-semibold bg-indigo-600 text-white shrink-0 transition'
-          : 'px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition';
+        if (k === presetKey) {
+          btn.className = 'px-2 py-1 rounded-xl text-[10px] font-semibold bg-indigo-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition';
+        }
       });
     }
 
@@ -3518,7 +3987,7 @@
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/35 hover:bg-teal-500/25 transition';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse';
       } else {
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white transition';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-400 border border-slate-700 transition';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
       }
       sync3DVisualState();
@@ -3529,7 +3998,7 @@
       const btn = document.getElementById('btn-ko-mode');
       const lbl = document.getElementById('ko-mode-label');
       if (appState.koClickMode) {
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-600 text-white border border-rose-500 shadow-md transition';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-rose-600 text-white border border-rose-500 shadow-md shadow-rose-600/30 transition';
         lbl.textContent = 'KO Click: ON';
       } else {
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-rose-500/60 hover:text-rose-300 transition';
@@ -3542,43 +4011,58 @@
       const btn = document.getElementById('btn-drag-pan');
       const lbl = document.getElementById('drag-pan-label');
       if (controls) {
-        controls.mouseButtons.LEFT = appState.panDragMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
-        controls.touches.ONE = appState.panDragMode ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+        if (appState.panDragMode) {
+          controls.mouseButtons = {
+            LEFT: THREE.MOUSE.PAN,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: THREE.MOUSE.ROTATE
+          };
+          controls.touches = {
+            ONE: THREE.TOUCH.PAN,
+            TWO: THREE.TOUCH.DOLLY_ROTATE
+          };
+        } else {
+          controls.mouseButtons = {
+            LEFT: THREE.MOUSE.ROTATE,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: THREE.MOUSE.PAN
+          };
+          controls.touches = {
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN
+          };
+        }
       }
       if (appState.panDragMode) {
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-600 text-white border border-indigo-400 shadow-md transition';
-        lbl.textContent = 'Drag: Pan';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-indigo-600 text-white border border-indigo-400 shadow-md shadow-indigo-600/30 transition';
+        lbl.textContent = 'Drag: Pan Canvas';
       } else {
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-indigo-500/60 hover:text-indigo-200 transition';
         lbl.textContent = 'Drag: Rotate';
       }
     }
 
-    function nudgeCanvasScreenSpace(dx, dy) {
+    function panCameraScreenSpace(dx, dy) {
       if (!camera || !controls) return;
-      camera.updateMatrixWorld();
+      cameraAnim.active = false;
+      const offset = new THREE.Vector3();
       const right = new THREE.Vector3();
       const up = new THREE.Vector3();
-      camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
-      const offset = new THREE.Vector3()
-        .addScaledVector(right, dx)
-        .addScaledVector(up, dy);
-      if (offset.lengthSq() > 0) {
-        cameraAnim.active = false;
-        camera.position.add(offset);
-        controls.target.add(offset);
-      }
+      right.setFromMatrixColumn(camera.matrix, 0);
+      up.setFromMatrixColumn(camera.matrix, 1);
+      offset.addScaledVector(right, dx);
+      offset.addScaledVector(up, dy);
+      camera.position.add(offset);
+      controls.target.add(offset);
     }
 
     function startUiPan(dir, event) {
       if (event) event.preventDefault();
       uiPanDirs.add(dir);
-      // Immediate crisp nudge on single tap, followed by smooth continuous glide while held
-      const step = 1.6;
-      if (dir === 'up') nudgeCanvasScreenSpace(0, step);
-      if (dir === 'down') nudgeCanvasScreenSpace(0, -step);
-      if (dir === 'left') nudgeCanvasScreenSpace(-step, 0);
-      if (dir === 'right') nudgeCanvasScreenSpace(step, 0);
+      panCameraScreenSpace(
+        dir === 'left' ? -1.4 : (dir === 'right' ? 1.4 : 0),
+        dir === 'down' ? -1.4 : (dir === 'up' ? 1.4 : 0)
+      );
     }
 
     function stopUiPan(dir) {
@@ -3590,22 +4074,24 @@
     }
 
     function onWindowResize() {
-      if (!renderer || !camera || !labelRenderer) return;
-      const width = container.clientWidth || window.innerWidth;
-      const height = container.clientHeight || window.innerHeight;
-      camera.aspect = width / height;
+      if (!renderer || !camera) return;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      labelRenderer.setSize(width, height);
+      renderer.setSize(w, h);
+      if (labelRenderer) labelRenderer.setSize(w, h);
       applyDrawerVisualStates();
     }
 
+    // Expose functions globally for inline onclick handlers
     Object.assign(window, {
       setLeftPanelCollapsed,
       setRightPanelCollapsed,
       setBottomBarCollapsed,
       toggleZenMode,
       toggleSignal2,
+      toggleCd40l,
       applyScenario,
       setLabelMode,
       togglePulse,
@@ -3614,107 +4100,113 @@
       startUiPan,
       stopUiPan,
       flyToCamera,
-      setAllPathwaysMode,
       setPathwayMode,
       soloPathway,
+      setAllPathwaysMode,
       applyPerturbationPreset,
       selectNode3D,
-      toggleNodeKnockout,
-      focusCameraOnNode
+      focusCameraOnNode,
+      toggleNodeKnockout
     });
 
     /**
      * ============================================================================
-     * 7. MAIN WEBGL + CSS2D ANIMATION LOOP & SAFE INITIALIZATION
+     * 7. ANIMATION LOOP (FLOW PULSES, ASC SPECK ROTATION, K+ EFFLUX, WASD PAN)
      * ============================================================================
      */
     const clock = new THREE.Clock();
 
-    function applyKeyboardPanning(delta) {
-      if ((keysPressed.size === 0 && uiPanDirs.size === 0) || !camera || !controls) return;
-      const panSpeed = 24 * delta;
-      let dx = 0;
-      let dy = 0;
-      if (keysPressed.has('w') || keysPressed.has('arrowup') || uiPanDirs.has('up')) dy += panSpeed;
-      if (keysPressed.has('s') || keysPressed.has('arrowdown') || uiPanDirs.has('down')) dy -= panSpeed;
-      if (keysPressed.has('d') || keysPressed.has('arrowright') || uiPanDirs.has('right')) dx += panSpeed;
-      if (keysPressed.has('a') || keysPressed.has('arrowleft') || uiPanDirs.has('left')) dx -= panSpeed;
-
-      nudgeCanvasScreenSpace(dx, dy);
-    }
-
     function animate() {
       requestAnimationFrame(animate);
-
-      const delta = Math.min(clock.getDelta(), 0.1);
+      const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Continuous keyboard (WASD / Arrows) & on-screen arrow pad panning
-      applyKeyboardPanning(delta);
-
-      // Smooth camera fly-to interpolation
-      if (cameraAnim.active && camera && controls) {
-        camera.position.lerp(cameraAnim.targetPos, 0.085);
-        controls.target.lerp(cameraAnim.targetLook, 0.085);
-        if (
-          camera.position.distanceTo(cameraAnim.targetPos) < 0.08 &&
-          controls.target.distanceTo(cameraAnim.targetLook) < 0.08
-        ) {
-          camera.position.copy(cameraAnim.targetPos);
-          controls.target.copy(cameraAnim.targetLook);
+      if (cameraAnim.active) {
+        camera.position.lerp(cameraAnim.targetPos, Math.min(1, delta * 4.5));
+        controls.target.lerp(cameraAnim.targetLook, Math.min(1, delta * 4.5));
+        if (camera.position.distanceTo(cameraAnim.targetPos) < 0.08 && controls.target.distanceTo(cameraAnim.targetLook) < 0.08) {
           cameraAnim.active = false;
+        }
+      } else {
+        const panStep = delta * 24.0;
+        let panX = 0;
+        let panY = 0;
+        if (keysPressed.has('a') || keysPressed.has('arrowleft') || uiPanDirs.has('left')) panX -= panStep;
+        if (keysPressed.has('d') || keysPressed.has('arrowright') || uiPanDirs.has('right')) panX += panStep;
+        if (keysPressed.has('w') || keysPressed.has('arrowup') || uiPanDirs.has('up')) panY += panStep;
+        if (keysPressed.has('s') || keysPressed.has('arrowdown') || uiPanDirs.has('down')) panY -= panStep;
+        if (panX !== 0 || panY !== 0) {
+          panCameraScreenSpace(panX, panY);
         }
       }
 
       if (controls) controls.update();
 
-      // Animate signal pulses along active intracellular and paracrine edges
       if (appState.pulseEnabled) {
         for (const obj of edgeObjects.values()) {
           const isExtracellular = obj.edge.type === 'paracrine' || obj.edge.type === 'feedback';
-          const speed = isExtracellular ? 0.24 : 0.38;
-          for (const p of obj.pulses) {
-            if (!p.mesh.visible) continue;
-            const t = (elapsed * speed + p.offset) % 1;
+          const isNlrp3 = obj.edge.pathway === 'nlrp3';
+          const speed = isExtracellular ? 0.24 : (isNlrp3 ? 0.42 : 0.34);
+
+          obj.pulses.forEach(p => {
+            if (!p.mesh.visible) return;
+            const t = (elapsed * speed + p.offset) % 1.0;
             const pt = obj.curve.getPointAt(t);
+            if (isExtracellular) {
+              pt.y += Math.sin(elapsed * 3.0 + p.wobblePhase) * 0.14;
+              pt.z += Math.cos(elapsed * 2.6 + p.wobblePhase) * 0.12;
+            }
             p.mesh.position.copy(pt);
-          }
+          });
         }
       }
 
-      // Animate NLRP3-NEK7-ASC speck wheel & K+ efflux stream
       if (ascSpeckWheelGroup && ascSpeckWheelGroup.visible) {
-        ascSpeckWheelGroup.rotation.z += delta * 1.4;
+        ascSpeckWheelGroup.rotation.z += delta * 1.3;
+        const pulseScale = 1.0 + Math.sin(elapsed * 4.5) * 0.08;
+        ascSpeckWheelGroup.scale.setScalar(pulseScale);
       }
 
-      for (const k of kEffluxParticles) {
-        if (!k.mesh.visible) continue;
-        const progress = (elapsed * 0.85 + k.offset) % 1;
-        k.mesh.position.set(
-          Math.sin(elapsed * 4.5 + k.offset * 6.28) * 0.14,
-          -0.5 + progress * 2.4,
-          Math.cos(elapsed * 4.5 + k.offset * 6.28) * 0.14
-        );
-        k.mesh.material.opacity = 1 - progress * 0.72;
-      }
+      kEffluxParticles.forEach(k => {
+        if (!k.mesh.visible) return;
+        const t = (elapsed * 0.75 + k.offset) % 1.0;
+        k.mesh.position.set(0, -0.5 + t * 2.9, 0);
+        k.mesh.scale.setScalar(1.0 - t * 0.45);
+      });
 
-      // Subtle breathing / rotation on active effector halos
-      const haloPulse = 1 + Math.sin(elapsed * 3.0) * 0.07;
       if (gsdmdPoreGroup && gsdmdPoreGroup.visible) {
-        gsdmdPoreGroup.scale.set(haloPulse, 1, haloPulse);
+        gsdmdPoreGroup.rotation.y += delta * 1.4;
       }
+
+      const haloPulse = 1.0 + Math.sin(elapsed * 3.2) * 0.08;
       if (icamHaloMesh && icamHaloMesh.visible) {
+        icamHaloMesh.rotation.z += delta * 0.8;
         icamHaloMesh.scale.setScalar(haloPulse);
       }
       if (epiShieldMesh && epiShieldMesh.visible) {
-        epiShieldMesh.rotation.y += delta * 0.45;
+        epiShieldMesh.rotation.y += delta * 0.5;
+        epiShieldMesh.scale.setScalar(haloPulse);
       }
       if (m1HaloMesh && m1HaloMesh.visible) {
-        m1HaloMesh.rotation.z -= delta * 0.6;
         m1HaloMesh.scale.setScalar(haloPulse);
       }
       if (neutHaloMesh && neutHaloMesh.visible) {
         neutHaloMesh.scale.setScalar(haloPulse);
+      }
+      if (igg2HaloMesh && igg2HaloMesh.visible) {
+        igg2HaloMesh.rotation.z += delta * 0.6;
+        igg2HaloMesh.scale.setScalar(haloPulse);
+      }
+      if (igaHaloMesh && igaHaloMesh.visible) {
+        igaHaloMesh.rotation.z -= delta * 0.6;
+        igaHaloMesh.scale.setScalar(haloPulse);
+      }
+      if (igeHaloMesh && igeHaloMesh.visible) {
+        igeHaloMesh.rotation.z += delta * 0.75;
+        igeHaloMesh.scale.setScalar(haloPulse);
+      }
+      if (mastHaloMesh && mastHaloMesh.visible) {
+        mastHaloMesh.scale.setScalar(haloPulse);
       }
 
       if (renderer && scene && camera) {
@@ -3731,20 +4223,23 @@
       initThreeScene();
       renderPathwayFilterPanel();
       updateSignal2UI();
+      updateCd40lUI();
       updateScenarioButtons();
       updatePerturbationButtons();
       sync3DVisualState();
       renderInspectorDrawer();
+      if (window.innerWidth < 640) {
+        appState.leftCollapsed = true;
+        appState.rightCollapsed = true;
+      }
       applyDrawerVisualStates();
       animate();
     } catch (err) {
-      console.error('3D Explorer initialization error:', err);
+      console.error('3D Renderer initialization error:', err);
       const errBox = document.getElementById('runtime-error-box');
       const errMsg = document.getElementById('runtime-error-msg');
-      if (errBox && errMsg) {
-        errMsg.textContent = err?.message || String(err);
-        errBox.classList.remove('hidden');
-      }
+      errBox.classList.remove('hidden');
+      errMsg.textContent = `Unable to initialize WebGL 3D scene (${err.message}). Please ensure WebGL is enabled in your browser and reload.`;
     }
   </script>
 </body>
