@@ -430,15 +430,19 @@
     >
       ▼
     </button>
-    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 shrink-0">Camera:</span>
-    <button onclick="flyToCamera('overview')" id="cam-overview" class="px-2 py-1 rounded-xl text-[10px] font-semibold bg-indigo-600 text-white shrink-0 transition">Tissue Overview</button>
-    <button onclick="flyToCamera('membrane')" id="cam-membrane" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">MΦ Membrane</button>
-    <button onclick="flyToCamera('endosome')" id="cam-endosome" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Early Endosome</button>
-    <button onclick="flyToCamera('ergolgi')" id="cam-ergolgi" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">ER &amp; Golgi</button>
-    <button onclick="flyToCamera('mito')" id="cam-mito" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Mitochondrion</button>
-    <button onclick="flyToCamera('nucleus')" id="cam-nucleus" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">MΦ Nucleus</button>
-    <button onclick="flyToCamera('vascular')" id="cam-vascular" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Endothelial &amp; PMN</button>
-    <button onclick="flyToCamera('tcell')" id="cam-tcell" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">NK &amp; CD4⁺ T Cell</button>
+    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 shrink-0">Cam:</span>
+    <button onclick="flyToCamera('overview')" id="cam-overview" class="px-2 py-1 rounded-xl text-[10px] font-semibold bg-indigo-600 text-white shrink-0 transition">Whole Tissue</button>
+    <button onclick="flyToCamera('macrophage')" id="cam-macrophage" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">MΦ Overview</button>
+    <button onclick="flyToCamera('tlr4')" id="cam-tlr4" class="px-2 py-1 rounded-xl text-[10px] font-medium text-amber-300/90 hover:bg-slate-800 shrink-0 transition">TLR4 &amp; Endo</button>
+    <button onclick="flyToCamera('dectin1')" id="cam-dectin1" class="px-2 py-1 rounded-xl text-[10px] font-medium text-emerald-300/90 hover:bg-slate-800 shrink-0 transition">Dectin-1</button>
+    <button onclick="flyToCamera('cgas')" id="cam-cgas" class="px-2 py-1 rounded-xl text-[10px] font-medium text-violet-300/90 hover:bg-slate-800 shrink-0 transition">cGAS-STING</button>
+    <button onclick="flyToCamera('rigi')" id="cam-rigi" class="px-2 py-1 rounded-xl text-[10px] font-medium text-fuchsia-300/90 hover:bg-slate-800 shrink-0 transition">RIG-I &amp; Mito</button>
+    <button onclick="flyToCamera('nlrp3')" id="cam-nlrp3" class="px-2 py-1 rounded-xl text-[10px] font-medium text-rose-300/90 hover:bg-slate-800 shrink-0 transition">NLRP3</button>
+    <button onclick="flyToCamera('nucleus')" id="cam-nucleus" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Nucleus</button>
+    <button onclick="flyToCamera('vascular')" id="cam-vascular" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Endo &amp; PMN</button>
+    <button onclick="flyToCamera('epi')" id="cam-epi" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">Epithelial</button>
+    <button onclick="flyToCamera('nk')" id="cam-nk" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">NK Loop</button>
+    <button onclick="flyToCamera('tcell')" id="cam-tcell" class="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-300 hover:bg-slate-800 shrink-0 transition">CD4⁺ T Cell</button>
   </div>
 
   <!-- MAIN APPLICATION MODULE (THREE.JS r160) -->
@@ -492,13 +496,14 @@
 
     /**
      * ============================================================================
-     * 2. DEDUPLICATED 3D BIOLOGICAL GRAPH: 5 PRRs + 2-SIGNAL NLRP3 + 6 CELLS
+     * 2. 360-DEGREE SPATIALLY SEPARATED 3D BIOLOGICAL GRAPH (5 PRRs + 6 CELLS)
+     *    Central Macrophage Radius = 14.8 centered at (0, 0, 0)
      * ============================================================================
      */
     const PATHWAY_DATA = {
       nodes: [
         // =========================================================================
-        // PRR 1: TLR4 (LPS — Gram-Negative Bacteria, Gold/Amber + Cyan Endosome)
+        // SECTOR 1: TLR4 (LPS — Upper-Left / Back-Left & Upper-Center-Back Endosome)
         // =========================================================================
         {
           id: 'lps',
@@ -509,7 +514,7 @@
           compartment: 'Extracellular Space (Upper-Left Rim)',
           shape: 'ligand',
           keyNode: true,
-          pos: [-14.2, 6.8, 3.6],
+          pos: [-13.2, 9.2, -2.5],
           radius: 0.65,
           ptm: 'LBP Extraction & Monomeric Lipid A Transfer',
           mechanism: 'Outer membrane glycolipid of Gram-negative bacteria extracted by LBP and transferred via CD14 into the hydrophobic pocket of MD-2.',
@@ -521,11 +526,11 @@
           shortLabel: 'TLR4 / MD-2',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Plasma Membrane Rim',
+          compartment: 'Plasma Membrane Rim (Upper-Left)',
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [-12.2, 5.8, 3.2],
+          pos: [-11.4, 7.8, -2.2],
           radius: 0.78,
           ptm: 'M-Shaped Symmetrical Homodimerization',
           mechanism: 'Lipid A binding induces M-shaped TLR4/MD-2 dimerization across the plasma membrane, juxtaposing intracellular TIR domains to recruit TIRAP and MyD88.',
@@ -537,14 +542,29 @@
           shortLabel: 'MyD88 / IRAK4',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Sub-Membrane Cytosol',
+          compartment: 'Sub-Membrane Cytosol (Upper-Left)',
           shape: 'adaptor',
           keyNode: true,
-          pos: [-9.6, 3.6, 2.5],
+          pos: [-9.2, 5.2, -1.8],
           radius: 0.66,
           ptm: 'Helical Death-Domain Tower & IRAK4 Autophospho',
           mechanism: 'TIRAP bridges TLR4 TIR domains to MyD88, nucleating a helical MyD88–IRAK4–IRAK1/2 signaling tower.',
           knockoutPhenotype: 'Blocks TLR4 surface NF-κB/MAPK cytokines (TNF-α, IL-12) while sparing CD14-endosomal TRIF → TBK1 → IRF3 → IFN-β.'
+        },
+        {
+          id: 'irak',
+          name: 'IRAK4 / IRAK1 Kinase Complex',
+          shortLabel: 'IRAK4 / IRAK1',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Upper-Left)',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [-7.8, 3.2, -1.4],
+          radius: 0.6,
+          ptm: 'Sequential IRAK4 → IRAK1 Phosphorylation & Release',
+          mechanism: 'IRAK4 trans-autophosphorylates and activates IRAK1, which dissociates from the Myddosome to engage TRAF6.',
+          knockoutPhenotype: 'Recurrent pyogenic bacterial infections in childhood due to failed TLR/IL-1R MyD88 signaling.'
         },
         {
           id: 'traf6',
@@ -552,10 +572,10 @@
           shortLabel: 'TRAF6',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
+          compartment: 'Cytosol (Mid-Left)',
           shape: 'adaptor',
           keyNode: false,
-          pos: [-7.0, 1.4, 1.8],
+          pos: [-6.5, 1.2, -1.0],
           radius: 0.62,
           ptm: 'K63-Linked Polyubiquitin Chain Synthesis',
           mechanism: 'IRAK1 activates TRAF6, which synthesizes non-degradative K63-linked polyubiquitin scaffolds that recruit the TAB2/3–TAK1 kinase complex.',
@@ -567,29 +587,29 @@
           shortLabel: 'TAK1',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
+          compartment: 'Cytosol (Lower-Mid-Left)',
           shape: 'kinase',
           keyNode: false,
-          pos: [-4.6, -0.4, 1.3],
+          pos: [-5.4, -0.6, -0.6],
           radius: 0.62,
           ptm: 'Thr184/187 Activation Loop Phosphorylation',
           mechanism: 'K63-ubiquitin binding induces TAK1 autophosphorylation, enabling TAK1 to phosphorylate both IKKβ and MKK3/6/4/7.',
           knockoutPhenotype: 'Eliminates TLR4-triggered NF-κB and AP-1 activation simultaneously.'
         },
         {
-          id: 'mkk_ap1',
-          name: 'MKK / p38 / JNK → AP-1',
-          shortLabel: 'MAPK / AP-1',
+          id: 'mkk_mapk',
+          name: 'MKK3/6/4/7 → p38 / JNK',
+          shortLabel: 'MKK / p38 / JNK',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol → Nucleus',
-          shape: 'tf',
+          compartment: 'Cytosol → Perinuclear',
+          shape: 'kinase',
           keyNode: false,
-          pos: [-4.5, -3.4, 1.9],
+          pos: [-5.8, -2.6, -1.6],
           radius: 0.6,
-          ptm: 'c-Fos / c-Jun Phosphorylation & Nuclear Translocation',
-          mechanism: 'TAK1 activates p38 and JNK MAPKs, phosphorylating c-Jun and ATF2 to assemble AP-1 transcription factors.',
-          knockoutPhenotype: 'Reduces full transcriptional output of TNF, IL6, and IL12B enhancers.'
+          ptm: 'Dual Thr-X-Tyr Activation Loop Phosphorylation',
+          mechanism: 'TAK1 activates MKKs, which phosphorylate p38 and JNK MAPKs to drive AP-1 assembly and mRNA stabilization.',
+          knockoutPhenotype: 'Reduces AP-1 transcriptional synergy at TNF, IL6, and IL12B promoters.'
         },
         {
           id: 'cd14',
@@ -597,11 +617,11 @@
           shortLabel: 'CD14 (Membrane)',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Plasma Membrane Rim (Upper-Right)',
+          compartment: 'Plasma Membrane Rim (Upper-Back-Left)',
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [9.8, 8.6, 5.2],
+          pos: [-9.5, 9.8, -3.2],
           radius: 0.72,
           ptm: 'Syk / PLCγ2-Driven Clathrin/Dynamin Endocytosis',
           mechanism: 'Chaperones LPS to TLR4/MD-2 and triggers Syk/PLCγ2-mediated internalization of the receptor complex into the Early Endosome.',
@@ -613,10 +633,10 @@
           shortLabel: 'Endo TLR4',
           pathway: 'tlr4',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Early Endosome (Upper-Right)',
+          compartment: 'Early Endosome (Upper-Center-Back)',
           shape: 'receptor',
           keyNode: true,
-          pos: [6.4, 6.4, 4.4],
+          pos: [-3.4, 8.2, -4.4],
           radius: 0.66,
           ptm: 'Endosomal PIP2 Loss & Adaptor Switch to TRAM',
           mechanism: 'Loss of plasma membrane PIP2 in the early endosome releases TIRAP/MyD88, allowing TLR4 TIR domains to bind TRAM and TRIF.',
@@ -631,15 +651,45 @@
           compartment: 'Early Endosome (Cytosolic Face)',
           shape: 'adaptor',
           keyNode: false,
-          pos: [4.6, 4.6, 3.6],
+          pos: [-1.8, 7.0, -5.0],
           radius: 0.6,
           ptm: 'N-Myristoylated TRAM Anchoring & TRIF Oligomerization',
-          mechanism: 'TRAM recruits TRIF (TICAM-1), which engages TRAF3 to activate TBK1/IKKε.',
+          mechanism: 'TRAM recruits TRIF (TICAM-1), which engages TRAF3 to activate endosomal TBK1/IKKε.',
           knockoutPhenotype: 'Selectively abolishes TLR4-dependent IFN-β secretion without affecting cGAS-STING or RIG-I.'
+        },
+        {
+          id: 'traf3',
+          name: 'TRAF3 (Endosomal Interferon Adaptor)',
+          shortLabel: 'TRAF3',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Sub-Endosomal Cytosol',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [-0.6, 5.6, -4.4],
+          radius: 0.62,
+          ptm: 'K63-Linked Autoubiquitination Scaffold',
+          mechanism: 'Recruited by endosomal TRAM/TRIF to scaffold TBK1/IKKε activation.',
+          knockoutPhenotype: 'Impairs TRIF-driven TBK1 phosphorylation and IFN-β induction.'
+        },
+        {
+          id: 'endo_tbk1',
+          name: 'Endosomal TBK1 / IKKε',
+          shortLabel: 'Endo TBK1',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (TRIF-TBK1 Pool)',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [0.4, 3.4, -3.4],
+          radius: 0.66,
+          ptm: 'TBK1 Ser172 Autophosphorylation & IRF3 Licensing',
+          mechanism: 'Phosphorylates IRF3 downstream of endosomal TLR4–TRAM–TRIF.',
+          knockoutPhenotype: 'Abolishes LPS-TRIF Type I Interferon production.'
         },
 
         // =========================================================================
-        // PRR 2: DECTIN-1 (β-Glucan — Fungi, Emerald/Lime — True Syk Bifurcation)
+        // SECTOR 2: DECTIN-1 (β-Glucan — Front-Left Quadrant, Forward in +Z)
         // =========================================================================
         {
           id: 'beta_glucan',
@@ -650,7 +700,7 @@
           compartment: 'Extracellular Space (Front-Left Rim)',
           shape: 'ligand',
           keyNode: true,
-          pos: [-11.8, -1.5, 9.8],
+          pos: [-11.8, 4.8, 9.6],
           radius: 0.65,
           ptm: 'Particulate Fungal Cell Wall Phagocytic Synapse',
           mechanism: 'Exposed β-1,3-glucan polymers on Candida albicans or Aspergillus fumigatus cluster Dectin-1 receptors and exclude inhibitory phosphatases.',
@@ -662,11 +712,11 @@
           shortLabel: 'Dectin-1',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Plasma Membrane Rim',
+          compartment: 'Plasma Membrane Rim (Front-Left)',
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [-10.0, -1.3, 8.6],
+          pos: [-10.2, 4.0, 8.4],
           radius: 0.78,
           ptm: 'HemITAM Tyr15 Phosphorylation by Src Kinases',
           mechanism: 'Clustering of Dectin-1 triggers Src-family kinase phosphorylation of its cytoplasmic hemITAM motif, creating a tandem docking site for Syk SH2 domains.',
@@ -678,10 +728,10 @@
           shortLabel: 'Syk (Bifurcation)',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Sub-Membrane Cytosol',
+          compartment: 'Sub-Membrane Cytosol (Front-Left)',
           shape: 'kinase',
           keyNode: true,
-          pos: [-7.6, -1.4, 6.8],
+          pos: [-8.0, 2.8, 6.8],
           radius: 0.68,
           ptm: 'Tandem SH2 HemITAM Bridging & Tyr525/526 Autophospho',
           mechanism: 'Proximal bifurcation hub downstream of Dectin-1: splits into (1) PKCδ → CARD9–BCL10–MALT1 → NF-κB & IL-23 and (2) PLCγ2 / Ca²⁺ → Calcineurin → NFAT.',
@@ -693,10 +743,10 @@
           shortLabel: 'PKCδ',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (CARD9 Branch)',
+          compartment: 'Cytosol (Front-Left CARD9 Arm)',
           shape: 'kinase',
           keyNode: false,
-          pos: [-5.6, -0.9, 5.2],
+          pos: [-6.8, 1.0, 5.4],
           radius: 0.58,
           ptm: 'CARD9 Thr231 Phosphorylation',
           mechanism: 'Activated downstream of Syk, PKCδ directly phosphorylates CARD9 on Thr231 to relieve autoinhibition and nucleate the CBM signalosome.',
@@ -708,10 +758,10 @@
           shortLabel: 'CARD9–BCL10–MALT1',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (Antifungal Signalosome)',
+          compartment: 'Cytosol (Front-Left Signalosome)',
           shape: 'adaptor',
           keyNode: true,
-          pos: [-3.8, -1.2, 3.6],
+          pos: [-5.4, -0.8, 4.2],
           radius: 0.72,
           ptm: 'Filamentous BCL10 Polymerization & MALT1 Scaffolding',
           mechanism: 'Nucleates BCL10 filaments and MALT1 paracaspase to activate canonical IKK/NF-κB AND c-Rel-driven IL-23 secretion.',
@@ -723,10 +773,10 @@
           shortLabel: 'CARD9 / c-Rel (IL-23)',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus (Chromatin)',
+          compartment: 'Perinuclear / Chromatin (Front-Left)',
           shape: 'promoter',
           keyNode: true,
-          pos: [-1.8, -4.2, 2.2],
+          pos: [-4.2, -2.6, 3.6],
           radius: 0.62,
           ptm: 'MALT1 RelB Cleavage & c-Rel Nuclear Recruitment',
           mechanism: 'CARD9–BCL10–MALT1 selectively activates c-Rel dimers on the IL23A (p19) promoter to drive high-level IL-23 secretion.',
@@ -738,253 +788,19 @@
           shortLabel: 'PLCγ2 / Ca²⁺',
           pathway: 'dectin1',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (CARD9-Independent Branch)',
+          compartment: 'Cytosol (Front-Left Calcineurin Arm)',
           shape: 'kinase',
           keyNode: true,
-          pos: [-6.2, -3.4, 5.4],
+          pos: [-5.8, 0.4, 7.4],
           radius: 0.6,
           ptm: 'IP3-Gated ER Ca²⁺ Release & Calcineurin Activation',
           mechanism: 'Syk directly phosphorylates PLCγ2 independently of CARD9, generating IP3 to elevate cytosolic Ca²⁺ and activate Calcineurin.',
           knockoutPhenotype: 'Remains active in CARD9⁻/⁻ macrophages; blocked by Syk or calcineurin inhibitors (cyclosporine/tacrolimus).'
         },
-        {
-          id: 'nfat',
-          name: 'NFAT (Calcineurin-Activated TF)',
-          shortLabel: 'NFAT (CARD9-Indep.)',
-          pathway: 'dectin1',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol → Nucleus',
-          shape: 'tf',
-          keyNode: true,
-          pos: [-4.0, -5.2, 3.6],
-          radius: 0.64,
-          ptm: 'Calcineurin Dephosphorylation & Nuclear Import',
-          mechanism: 'Dephosphorylated by Calcineurin downstream of Syk → PLCγ2/Ca²⁺, NFAT translocates into the nucleus independently of CARD9.',
-          knockoutPhenotype: 'Spared in CARD9⁻/⁻ macrophages, illustrating pathway bifurcation downstream of Syk.'
-        },
 
         // =========================================================================
-        // PRR 3: NLRP3 INFLAMMASOME (Full 2-Signal Cascade, Rose/Red)
-        // =========================================================================
-        {
-          id: 'gene_nlrp3_prime',
-          name: 'Signal 1: NLRP3 / pro-IL-1β / pro-IL-18 mRNA',
-          shortLabel: 'Signal 1: pro-IL-1β / NLRP3',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Nucleus → Cytosolic Ribosomes',
-          shape: 'promoter',
-          keyNode: true,
-          pos: [2.2, -5.6, 2.6],
-          radius: 0.68,
-          ptm: 'NF-κB-Driven Transcription & De Novo Translation',
-          mechanism: 'Nuclear NF-κB (from TLR4 or Dectin-1) transcribes NLRP3 sensor, 31 kDa pro-IL-1β, and 24 kDa pro-IL-18.',
-          knockoutPhenotype: 'Unprimed macrophage lacks pro-IL-1β substrate and threshold NLRP3 levels; Signal 2 alone cannot release IL-1β.'
-        },
-        {
-          id: 'cytosolic_pro_il1',
-          name: 'Cytosolic NLRP3 Sensor & pro-IL-1β/18 Pool',
-          shortLabel: 'NLRP3 + pro-IL-1β Pool',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (Primed Substrate Pool)',
-          shape: 'adaptor',
-          keyNode: true,
-          pos: [4.6, -4.6, 3.6],
-          radius: 0.66,
-          ptm: 'Primed Autoinhibited NLRP3 Cage & Leaderless Pro-Cytokines',
-          mechanism: 'Newly synthesized NLRP3 and leaderless pro-IL-1β/18 accumulate in the cytosol awaiting Signal 2 activation.',
-          knockoutPhenotype: 'No inflammasome assembly or mature IL-1β/IL-18 cleavage.'
-        },
-        {
-          id: 'atp_damp',
-          name: 'Extracellular ATP / DAMP (Signal 2)',
-          shortLabel: 'ATP / DAMP (Signal 2)',
-          pathway: 'nlrp3',
-          cellType: 'Tissue Damage DAMP / Pore-Forming Toxin',
-          compartment: 'Extracellular Space (Front-Right Rim)',
-          shape: 'ligand',
-          keyNode: true,
-          pos: [13.2, -4.2, 6.8],
-          radius: 0.66,
-          ptm: 'Purinergic Danger Signal / Membrane Perturbation',
-          mechanism: 'Extracellular ATP from necrotic cells or bacterial toxins acts as Signal 2 to open plasma-membrane ion channels.',
-          knockoutPhenotype: 'Without Signal 2, pro-IL-1β remains trapped in the cytosol uncleaved.'
-        },
-        {
-          id: 'p2x7_kefflux',
-          name: 'P2X7 Channel & K⁺ Efflux (Signal 2)',
-          shortLabel: 'P2X7 / K⁺ Efflux',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Plasma Membrane Rim',
-          shape: 'receptor',
-          membraneAnchor: true,
-          keyNode: true,
-          pos: [11.6, -3.6, 6.2],
-          radius: 0.78,
-          ptm: 'P2X7 Cation Channel Opening & Cytosolic [K⁺] Drop',
-          mechanism: 'ATP gates trimeric P2X7 channels, driving potassium (K⁺) efflux out of the cell—the universal conformational trigger for NLRP3.',
-          knockoutPhenotype: 'Blocks ATP-triggered K⁺ efflux and NLRP3 oligomerization.'
-        },
-        {
-          id: 'mt_ros',
-          name: 'Mitochondrial mtROS & Cardiolipin',
-          shortLabel: 'mtROS / Cardiolipin',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Mitochondrion Outer Membrane',
-          shape: 'adaptor',
-          keyNode: false,
-          pos: [-5.4, -4.4, 4.8],
-          radius: 0.6,
-          ptm: 'Mitochondrial Stress & Externalized Cardiolipin',
-          mechanism: 'Stressed mitochondria release mtROS and externalize cardiolipin onto the outer mitochondrial membrane to scaffold NLRP3.',
-          knockoutPhenotype: 'Reduces mitochondrial Signal 2 amplification.'
-        },
-        {
-          id: 'nlrp3_speck',
-          name: 'NLRP3–NEK7–ASC Inflammasome Speck',
-          shortLabel: 'NLRP3–NEK7–ASC Speck',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (Perinuclear Wheel Complex)',
-          shape: 'asc_speck',
-          keyNode: true,
-          pos: [7.2, -4.4, 3.8],
-          radius: 0.88,
-          ptm: 'NEK7 LRR Bridging & Prion-Like ASC PYD/CARD Wheel',
-          mechanism: 'Requires BOTH Signal 1 (primed NLRP3 + pro-IL-1β) AND Signal 2 (K⁺ efflux / mtROS). NEK7 bridges NLRP3 into a rotating wheel that nucleates ASC filaments.',
-          knockoutPhenotype: 'Abolishes Caspase-1 recruitment, IL-1β/IL-18 maturation, and Gasdermin-D pyroptosis.'
-        },
-        {
-          id: 'caspase1',
-          name: 'Active Caspase-1 (p20 / p10 Tetramer)',
-          shortLabel: 'Active Caspase-1',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
-          shape: 'kinase',
-          keyNode: true,
-          pos: [9.8, -5.0, 2.6],
-          radius: 0.72,
-          ptm: 'Proximity-Induced Autocatalytic Cleavage (Asp297/316)',
-          mechanism: 'Cleaves pro-IL-1β and pro-IL-18 into bioactive cytokines AND cleaves Gasdermin-D to open plasma membrane pores.',
-          knockoutPhenotype: 'VX-765 inhibition halts mature IL-1β/IL-18 release and prevents GSDMD pore opening.'
-        },
-        {
-          id: 'gsdmd_pore',
-          name: 'N-Gasdermin-D (GSDMD-N) Pyroptotic Pore',
-          shortLabel: 'N-GSDMD Pore (Membrane)',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Plasma Membrane Rim (Pyroptotic Conduit)',
-          shape: 'gsdmd_pore',
-          membraneAnchor: true,
-          keyNode: true,
-          pos: [12.4, -5.6, 1.4],
-          radius: 0.82,
-          ptm: 'Caspase-1 Cleavage at Asp275 & 27-Subunit β-Barrel Pore',
-          mechanism: 'Liberated N-terminal GSDMD-N fragments insert into the plasma membrane to assemble glowing 18-nm transmembrane pores.',
-          knockoutPhenotype: 'Traps mature cleaved IL-1β and IL-18 inside the macrophage cytosol due to lack of an exit channel.'
-        },
-        {
-          id: 'sec_il1b_18',
-          name: 'Mature Secreted IL-1β & IL-18',
-          shortLabel: 'Mature IL-1β / IL-18',
-          pathway: 'nlrp3',
-          cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Extracellular Exit at GSDMD Pore',
-          shape: 'cytokine',
-          keyNode: true,
-          pos: [14.4, -6.4, 0.4],
-          radius: 0.78,
-          ptm: '17 kDa Mature IL-1β & 18 kDa Mature IL-18 Release',
-          mechanism: 'Bioactive IL-1β and IL-18 stream through open N-GSDMD pores into the tissue microenvironment.',
-          knockoutPhenotype: 'Eliminates IL-1R1 vascular/Th17 co-stimulation and IL-18R NK cell IFN-γ synergy.'
-        },
-
-        // =========================================================================
-        // PRR 4: cGAS–STING (Cytosolic dsDNA, Violet)
-        // =========================================================================
-        {
-          id: 'cytosolic_dsdna',
-          name: 'Cytosolic dsDNA (Viral / Bacterial)',
-          shortLabel: 'Cytosolic dsDNA',
-          pathway: 'cgas',
-          cellType: 'Intracellular Pathogen PAMP / Self-DNA',
-          compartment: 'Cytosol (Upper-Left)',
-          shape: 'ligand',
-          keyNode: true,
-          pos: [-10.2, 6.2, -1.6],
-          radius: 0.62,
-          ptm: 'Sequence-Independent B-Form DNA Backbone Recognition',
-          mechanism: 'Double-stranded DNA from DNA viruses (HSV-1, Vaccinia) or intracellular bacteria enters the macrophage cytosol.',
-          knockoutPhenotype: 'No cGAS catalytic activation.'
-        },
-        {
-          id: 'cgas',
-          name: 'cGAS (Cyclic GMP-AMP Synthase)',
-          shortLabel: 'cGAS',
-          pathway: 'cgas',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
-          shape: 'kinase',
-          keyNode: true,
-          pos: [-8.6, 5.8, -2.6],
-          radius: 0.66,
-          ptm: '2:2 DNA-Induced Liquid-Phase Condensation & Catalysis',
-          mechanism: 'Synthesizes the non-canonical second messenger 2\'3\'-cGAMP from ATP and GTP upon dsDNA binding.',
-          knockoutPhenotype: 'Severe susceptibility to DNA viruses (HSV-1) and intracellular bacteria.'
-        },
-        {
-          id: 'cgamp',
-          name: '2\'3\'-cGAMP (Second Messenger)',
-          shortLabel: '2\'3\'-cGAMP',
-          pathway: 'cgas',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol → ER',
-          shape: 'adaptor',
-          keyNode: false,
-          pos: [-7.6, 5.5, -3.4],
-          radius: 0.56,
-          ptm: 'Non-Canonical 2\'-5\' / 3\'-5\' Cyclic Dinucleotide',
-          mechanism: 'Diffuses to bind ER-resident STING dimers.',
-          knockoutPhenotype: 'Fails to trigger STING ER-to-Golgi trafficking.'
-        },
-        {
-          id: 'er_sting',
-          name: 'ER-Resident STING Dimer',
-          shortLabel: 'ER STING',
-          pathway: 'cgas',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Endoplasmic Reticulum (Left)',
-          shape: 'receptor',
-          keyNode: true,
-          pos: [-6.6, 5.8, -4.0],
-          radius: 0.66,
-          ptm: '180° Ligand-Binding Domain Rotation & COPII Exit',
-          mechanism: '2\'3\'-cGAMP binding rotates STING\'s cytosolic domain 180°, releasing ER anchors and packaging STING into COPII vesicles.',
-          knockoutPhenotype: 'Abrogates cytosolic DNA-driven IFN-β production.'
-        },
-        {
-          id: 'golgi_sting',
-          name: 'Golgi STING Oligomer',
-          shortLabel: 'Golgi STING',
-          pathway: 'cgas',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Golgi Apparatus (Mid-Left)',
-          shape: 'adaptor',
-          keyNode: true,
-          pos: [-4.6, 4.4, -3.6],
-          radius: 0.66,
-          ptm: 'Cys88/91 Palmitoylation & Side-by-Side Polymerization',
-          mechanism: 'At the Golgi, palmitoylated STING polymerizes laterally to recruit TBK1 and IRF3.',
-          knockoutPhenotype: 'STING⁻/⁻ eliminates DNA-triggered IFN-β while sparing RIG-I/MAVS RNA sensing.'
-        },
-
-        // =========================================================================
-        // PRR 5: RIG-I / MAVS (Viral dsRNA, Magenta/Fuchsia)
+        // SECTOR 3: RIG-I / MAVS (Viral dsRNA — Mid-Right / Back-Right Quadrant)
+        //           Completely opposite side of the macrophage from Dectin-1!
         // =========================================================================
         {
           id: 'viral_dsrna',
@@ -992,13 +808,13 @@
           shortLabel: 'Viral 5\'-ppp dsRNA',
           pathway: 'rigi',
           cellType: 'Intracellular RNA Virus PAMP',
-          compartment: 'Cytosol (Lower-Left)',
+          compartment: 'Cytosol (Mid-Right / Back-Right)',
           shape: 'ligand',
           keyNode: true,
-          pos: [-10.8, -4.8, 5.6],
+          pos: [10.6, 3.2, -4.6],
           radius: 0.62,
           ptm: 'Uncapped 5\'-Triphosphate Blunt RNA Duplex',
-          mechanism: 'Viral RNA replication intermediates (Influenza, SARS-CoV-2) bearing uncapped 5\'-triphosphate ends are detected in the cytosol.',
+          mechanism: 'Viral RNA replication intermediates (Influenza, SARS-CoV-2) bearing uncapped 5\'-triphosphate ends are detected in the right-side cytosol.',
           knockoutPhenotype: 'No RIG-I CARD release.'
         },
         {
@@ -1007,10 +823,10 @@
           shortLabel: 'RIG-I',
           pathway: 'rigi',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol (Lower-Left)',
+          compartment: 'Cytosol (Mid-Right / Back-Right)',
           shape: 'receptor',
           keyNode: true,
-          pos: [-9.0, -4.2, 5.2],
+          pos: [9.4, 1.4, -4.2],
           radius: 0.66,
           ptm: 'ATP-Driven CARD Release & TRIM25 K63-Ubiquitination',
           mechanism: 'Releases tandem N-terminal CARD domains stabilized by K63-ubiquitin chains to nucleate mitochondrial MAVS.',
@@ -1022,59 +838,234 @@
           shortLabel: 'Mito MAVS',
           pathway: 'rigi',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Mitochondrion Outer Membrane (Lower-Left)',
+          compartment: 'Mitochondrion Outer Membrane (Mid-Right)',
           shape: 'adaptor',
           keyNode: true,
-          pos: [-6.8, -3.2, 4.6],
+          pos: [7.8, -1.0, -3.4],
           radius: 0.68,
           ptm: 'Prion-Like CARD Filament Assembly on Outer Membrane',
-          mechanism: 'Anchored to the outer mitochondrial membrane, MAVS polymerizes into prion-like filaments upon engaging RIG-I CARDs.',
-          knockoutPhenotype: 'Blocks RNA-virus-induced TRAF3 → TBK1 → IRF3 → IFN-β signaling.'
+          mechanism: 'Anchored to the outer mitochondrial membrane at (8.2, -1.2, -3.6), MAVS polymerizes into prion-like filaments upon engaging RIG-I CARDs.',
+          knockoutPhenotype: 'Blocks RNA-virus-induced MAVS-TBK1 → IRF3 → IFN-β signaling.'
+        },
+        {
+          id: 'mavs_tbk1',
+          name: 'MAVS-Associated TBK1 / IKKε',
+          shortLabel: 'MAVS-TBK1',
+          pathway: 'rigi',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Mid-Right Interferon Hub)',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [5.2, -2.2, -2.6],
+          radius: 0.66,
+          ptm: 'TRAF3/5-Bridged TBK1 Ser172 Phosphorylation',
+          mechanism: 'Activated on mitochondrial MAVS filaments to phosphorylate IRF3 for nuclear translocation.',
+          knockoutPhenotype: 'Abolishes RNA-virus-triggered IFN-β induction.'
         },
 
         // =========================================================================
-        // SHARED MACROPHAGE CONVERGENCE HUBS, NUCLEAR GENES & SECRETED CYTOKINES
+        // SECTOR 4: cGAS–STING (Cytosolic dsDNA — Upper-Right / Front-Right)
         // =========================================================================
         {
-          id: 'traf3',
-          name: 'TRAF3 (Shared Interferon Adaptor)',
-          shortLabel: 'TRAF3 (Shared)',
-          pathway: 'shared',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
-          shape: 'adaptor',
-          keyNode: false,
-          pos: [0.6, 2.0, 2.2],
-          radius: 0.64,
-          ptm: 'K63-Linked Autoubiquitination Scaffold',
-          mechanism: 'Shared E3 ligase recruited by both endosomal TRAM/TRIF (TLR4) and mitochondrial MAVS (RIG-I) to dock TBK1.',
-          knockoutPhenotype: 'Impairs TRIF- and MAVS-driven TBK1 activation.'
+          id: 'cytosolic_dsdna',
+          name: 'Cytosolic dsDNA (Viral / Bacterial)',
+          shortLabel: 'Cytosolic dsDNA',
+          pathway: 'cgas',
+          cellType: 'Intracellular Pathogen PAMP / Self-DNA',
+          compartment: 'Cytosol (Upper-Right / Front-Right)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [10.5, 7.2, 3.2],
+          radius: 0.62,
+          ptm: 'Sequence-Independent B-Form DNA Backbone Recognition',
+          mechanism: 'Double-stranded DNA from DNA viruses (HSV-1, Vaccinia) or intracellular bacteria enters the upper-right macrophage cytosol.',
+          knockoutPhenotype: 'No cGAS catalytic activation.'
         },
         {
-          id: 'tbk1',
-          name: 'TBK1 / IKKε Kinase Hub',
-          shortLabel: 'TBK1 / IKKε',
-          pathway: 'shared',
+          id: 'cgas',
+          name: 'cGAS (Cyclic GMP-AMP Synthase)',
+          shortLabel: 'cGAS',
+          pathway: 'cgas',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
+          compartment: 'Cytosol (Upper-Right)',
           shape: 'kinase',
           keyNode: true,
-          pos: [0.6, 0.2, 0.2],
-          radius: 0.72,
-          ptm: 'TBK1 Ser172 Autophosphorylation & IRF3 pLxIS Licensing',
-          mechanism: 'Master interferon kinase complex activated downstream of TLR4-TRIF, cGAS-STING, and RIG-I-MAVS.',
-          knockoutPhenotype: 'Blocks ALL three Type I Interferon PRR pathways simultaneously, leaving bystander epithelial cells unshielded.'
+          pos: [9.2, 6.2, 2.8],
+          radius: 0.66,
+          ptm: '2:2 DNA-Induced Liquid-Phase Condensation & Catalysis',
+          mechanism: 'Synthesizes the non-canonical second messenger 2\'3\'-cGAMP from ATP and GTP upon dsDNA binding.',
+          knockoutPhenotype: 'Severe susceptibility to DNA viruses (HSV-1) and intracellular bacteria.'
         },
+        {
+          id: 'er_sting',
+          name: 'ER-Resident STING Dimer (2\'3\'-cGAMP)',
+          shortLabel: 'ER STING (cGAMP)',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Endoplasmic Reticulum (Upper-Right)',
+          shape: 'receptor',
+          keyNode: true,
+          pos: [7.4, 4.8, 2.2],
+          radius: 0.66,
+          ptm: '2\'3\'-cGAMP Binding, 180° Rotation & COPII Exit',
+          mechanism: '2\'3\'-cGAMP binding rotates ER-resident STING\'s cytosolic domain 180°, releasing ER anchors and packaging STING into COPII vesicles.',
+          knockoutPhenotype: 'Abrogates cytosolic DNA-driven IFN-β production.'
+        },
+        {
+          id: 'golgi_sting',
+          name: 'Golgi STING Oligomer',
+          shortLabel: 'Golgi STING',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Golgi Apparatus (Mid-Upper-Right)',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [4.6, 2.4, 1.8],
+          radius: 0.66,
+          ptm: 'Cys88/91 Palmitoylation & Side-by-Side Polymerization',
+          mechanism: 'At the Golgi stack, palmitoylated STING polymerizes laterally to recruit STING-TBK1 and IRF3.',
+          knockoutPhenotype: 'STING⁻/⁻ eliminates DNA-triggered IFN-β while sparing RIG-I/MAVS RNA sensing.'
+        },
+        {
+          id: 'sting_tbk1',
+          name: 'STING-TBK1 Kinase Complex',
+          shortLabel: 'STING-TBK1',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Golgi-Cytosolic Face (Mid-Right)',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [3.4, 0.0, 0.4],
+          radius: 0.66,
+          ptm: 'STING pLxIS Motif Licensing & IRF3 Phosphorylation',
+          mechanism: 'Golgi STING oligomers activate TBK1 to phosphorylate IRF3 on Ser386/396.',
+          knockoutPhenotype: 'Blocks cGAS–STING Type I Interferon secretion.'
+        },
+
+        // =========================================================================
+        // SECTOR 5: NLRP3 INFLAMMASOME (2-Signal) & IFNGR1/2 (Lower-Right / Front-Right)
+        // =========================================================================
+        {
+          id: 'cytosolic_pro_il1',
+          name: 'Signal 1: NLRP3 & pro-IL-1β / pro-IL-18 Pool',
+          shortLabel: 'Signal 1: NLRP3 + pro-IL-1β',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Lower-Front-Right Priming Pool)',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [3.2, -1.8, 4.8],
+          radius: 0.68,
+          ptm: 'NF-κB-Driven Transcription & De Novo Translation',
+          mechanism: 'Nuclear NF-κB transcribes NLRP3 sensor, 31 kDa pro-IL-1β, and 24 kDa pro-IL-18 into the cytosolic pool awaiting Signal 2 activation.',
+          knockoutPhenotype: 'Unprimed macrophage lacks pro-IL-1β substrate and threshold NLRP3 levels; Signal 2 alone cannot release IL-1β.'
+        },
+        {
+          id: 'atp_damp',
+          name: 'Extracellular ATP / DAMP (Signal 2)',
+          shortLabel: 'ATP / DAMP (Signal 2)',
+          pathway: 'nlrp3',
+          cellType: 'Tissue Damage DAMP / Pore-Forming Toxin',
+          compartment: 'Extracellular Space (Lower-Front-Right)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [12.6, -2.8, 8.2],
+          radius: 0.66,
+          ptm: 'Purinergic Danger Signal / Membrane Perturbation',
+          mechanism: 'Extracellular ATP from necrotic cells or bacterial toxins acts as Signal 2 to open plasma-membrane P2X7 channels.',
+          knockoutPhenotype: 'Without Signal 2, pro-IL-1β remains trapped in the cytosol uncleaved.'
+        },
+        {
+          id: 'p2x7_kefflux',
+          name: 'P2X7 Channel & K⁺ Efflux (Signal 2)',
+          shortLabel: 'P2X7 / K⁺ Efflux',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim (Lower-Front-Right)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [10.8, -2.4, 7.0],
+          radius: 0.78,
+          ptm: 'P2X7 Cation Channel Opening & Cytosolic [K⁺] Drop',
+          mechanism: 'ATP gates trimeric P2X7 channels, driving potassium (K⁺) efflux out of the cell toward (12.4, -0.8, 7.6)—the universal conformational trigger for NLRP3.',
+          knockoutPhenotype: 'Blocks ATP-triggered K⁺ efflux and NLRP3 oligomerization.'
+        },
+        {
+          id: 'mt_ros',
+          name: 'Mitochondrial mtROS & Cardiolipin',
+          shortLabel: 'mtROS / Cardiolipin',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Mitochondrion Lower Face (Mid-Right)',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [8.4, -2.6, -0.8],
+          radius: 0.6,
+          ptm: 'Mitochondrial Stress & Externalized Cardiolipin',
+          mechanism: 'Stressed mitochondria release mtROS and externalize cardiolipin onto the outer mitochondrial membrane to scaffold NLRP3.',
+          knockoutPhenotype: 'Reduces mitochondrial Signal 2 amplification.'
+        },
+        {
+          id: 'nlrp3_speck',
+          name: 'NLRP3–NEK7–ASC Inflammasome Speck',
+          shortLabel: 'NLRP3–NEK7–ASC Speck',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Lower-Front-Right Wheel Complex)',
+          shape: 'asc_speck',
+          keyNode: true,
+          pos: [6.6, -2.6, 5.4],
+          radius: 0.88,
+          ptm: 'NEK7 LRR Bridging & Prion-Like ASC PYD/CARD Wheel',
+          mechanism: 'Requires BOTH Signal 1 (primed NLRP3 + pro-IL-1β) AND Signal 2 (K⁺ efflux / mtROS). NEK7 bridges NLRP3 into a rotating wheel that nucleates ASC filaments.',
+          knockoutPhenotype: 'Abolishes Caspase-1 recruitment, IL-1β/IL-18 maturation, and Gasdermin-D pyroptosis.'
+        },
+        {
+          id: 'caspase1',
+          name: 'Active Caspase-1 (p20 / p10 Tetramer)',
+          shortLabel: 'Active Caspase-1',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Lower-Front-Right)',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [8.2, -4.0, 6.2],
+          radius: 0.72,
+          ptm: 'Proximity-Induced Autocatalytic Cleavage (Asp297/316)',
+          mechanism: 'Cleaves pro-IL-1β and pro-IL-18 into bioactive cytokines AND cleaves Gasdermin-D to open plasma membrane pores.',
+          knockoutPhenotype: 'VX-765 inhibition halts mature IL-1β/IL-18 release and prevents GSDMD pore opening.'
+        },
+        {
+          id: 'gsdmd_pore',
+          name: 'N-Gasdermin-D (GSDMD-N) Pyroptotic Pore',
+          shortLabel: 'N-GSDMD Pore (Membrane)',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim (Lower-Front-Right)',
+          shape: 'gsdmd_pore',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [10.2, -5.2, 7.4],
+          radius: 0.82,
+          ptm: 'Caspase-1 Cleavage at Asp275 & 27-Subunit β-Barrel Pore',
+          mechanism: 'Liberated N-terminal GSDMD-N fragments insert into the plasma membrane to assemble glowing 18-nm transmembrane pores.',
+          knockoutPhenotype: 'Traps mature cleaved IL-1β and IL-18 inside the macrophage cytosol due to lack of an exit channel.'
+        },
+
+        // =========================================================================
+        // SHARED MACROPHAGE CONVERGENCE HUBS & 5 NUCLEAR TRANSCRIPTION FACTORS
+        // =========================================================================
         {
           id: 'mf_ikk',
           name: 'IKK Complex (IKKα/β/NEMO)',
           shortLabel: 'IKKα/β/NEMO',
           pathway: 'shared',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Cytosol',
+          compartment: 'Cytosol (Left Perinuclear Convergence)',
           shape: 'kinase',
           keyNode: true,
-          pos: [-2.4, -2.4, 0.8],
+          pos: [-4.2, -2.0, 0.4],
           radius: 0.7,
           ptm: 'IKKβ Ser177/181 Phospho → IκBα K48-Ub Degradation',
           mechanism: 'Shared canonical IKK complex activated by both TLR4 (TAK1) and Dectin-1 (CARD9–BCL10–MALT1).',
@@ -1082,18 +1073,48 @@
         },
         {
           id: 'mf_nfkb',
-          name: 'NF-κB (p65 / p50) — Shared Master TF',
+          name: 'NF-κB (p65 / p50) — Nuclear Master TF',
           shortLabel: 'NF-κB (p65/p50)',
           pathway: 'shared',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus',
+          compartment: 'Macrophage Nucleus (Front-Left Chromatin)',
           shape: 'tf',
           keyNode: true,
-          pos: [-1.6, -5.0, 0.6],
-          radius: 0.72,
+          pos: [-2.2, -3.4, 1.8],
+          radius: 0.7,
           ptm: 'Nuclear Import & RelA Ser536 Phosphorylation',
           mechanism: 'Translocates into the macrophage nucleus to drive inflammatory cytokines AND transcribe Signal 1 NLRP3 / pro-IL-1β / pro-IL-18.',
           knockoutPhenotype: 'Eliminates inflammatory cytokine transcription and prevents NLRP3 Signal 1 priming.'
+        },
+        {
+          id: 'mf_ap1',
+          name: 'AP-1 (c-Fos / c-Jun) — Nuclear TF',
+          shortLabel: 'AP-1 (c-Fos/c-Jun)',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Back-Left Chromatin)',
+          shape: 'tf',
+          keyNode: true,
+          pos: [-3.2, -4.8, -1.2],
+          radius: 0.66,
+          ptm: 'p38/JNK Phosphorylation & bZIP Heterodimerization',
+          mechanism: 'Co-occupies TNF, IL6, and IL12B enhancers alongside NF-κB.',
+          knockoutPhenotype: 'Reduces full transcriptional output of TNF, IL6, and IL12B.'
+        },
+        {
+          id: 'nfat',
+          name: 'NFAT (Calcineurin-Activated TF)',
+          shortLabel: 'NFAT (CARD9-Indep.)',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Front-Center Chromatin)',
+          shape: 'tf',
+          keyNode: true,
+          pos: [-0.8, -3.8, 3.2],
+          radius: 0.66,
+          ptm: 'Calcineurin Dephosphorylation & Nuclear Import',
+          mechanism: 'Dephosphorylated by Calcineurin downstream of Syk → PLCγ2/Ca²⁺, NFAT translocates into the nucleus independently of CARD9.',
+          knockoutPhenotype: 'Spared in CARD9⁻/⁻ macrophages, illustrating pathway bifurcation downstream of Syk.'
         },
         {
           id: 'mf_irf3',
@@ -1101,121 +1122,61 @@
           shortLabel: 'IRF3 (Dimer)',
           pathway: 'shared',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus',
+          compartment: 'Macrophage Nucleus (Back-Right Chromatin)',
           shape: 'tf',
           keyNode: true,
-          pos: [1.6, -4.8, -0.4],
+          pos: [2.2, -3.4, -1.6],
           radius: 0.7,
           ptm: 'Ser386/396 Phosphorylation & Homodimerization',
-          mechanism: 'TBK1-phosphorylated IRF3 dimerizes and enters the nucleus to assemble the IFNB1 enhanceosome.',
+          mechanism: 'Phosphorylated by Endosomal TBK1, STING-TBK1, or MAVS-TBK1, IRF3 dimerizes and enters the nucleus to drive IFNB1.',
           knockoutPhenotype: 'Blocks IFNB1 transcription and paracrine antiviral protection.'
         },
         {
-          id: 'gene_tnf_il6',
-          name: 'TNF / IL6 / CXCL8 Gene Loci',
-          shortLabel: 'TNF / IL6 / CXCL8',
+          id: 'mf_stat1_m1',
+          name: 'STAT1 Homodimer (GAF) → M1 Killing',
+          shortLabel: 'STAT1 → M1 Killing',
           pathway: 'shared',
           cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus (Chromatin)',
-          shape: 'promoter',
-          keyNode: false,
-          pos: [-2.6, -6.8, 1.2],
-          radius: 0.62,
-          ptm: 'H3K27ac Enhancer Activation & Pol II Transcription',
-          mechanism: 'Co-occupied by NF-κB, AP-1, and NFAT to transcribe acute inflammatory cytokines and neutrophil chemokines.',
-          knockoutPhenotype: 'Stops TNF-α and CXCL8 synthesis.'
-        },
-        {
-          id: 'gene_il12_23',
-          name: 'IL12B (IL-12p70) Gene Locus',
-          shortLabel: 'IL12B (IL-12p70)',
-          pathway: 'shared',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus (Chromatin)',
-          shape: 'promoter',
-          keyNode: false,
-          pos: [-0.4, -7.2, -1.2],
-          radius: 0.62,
-          ptm: 'NF-κB / AP-1-Driven p35 + p40 Transcription',
-          mechanism: 'Canonical NF-κB and AP-1 induce bioactive IL-12p70 (p35/p40) to instruct NK cell IFN-γ and CD4⁺ Th1 differentiation.',
-          knockoutPhenotype: 'Starves NK cells and CD4⁺ T cells of IL-12.'
-        },
-        {
-          id: 'gene_ifnb',
-          name: 'IFNB1 Gene Locus',
-          shortLabel: 'IFNB1 Gene',
-          pathway: 'shared',
-          cellType: 'Macrophage (MΦ)',
-          compartment: 'Macrophage Nucleus (Chromatin)',
-          shape: 'promoter',
-          keyNode: false,
-          pos: [2.4, -6.2, -1.2],
-          radius: 0.62,
-          ptm: 'IFNB1 Enhanceosome & CBP/p300 Recruitment',
-          mechanism: 'Nuclear IRF3 dimers drive rapid transcription and translation of IFN-β.',
-          knockoutPhenotype: 'Abolishes IFN-β secretion.'
+          compartment: 'Macrophage Nucleus (Front-Right Chromatin)',
+          shape: 'effector',
+          keyNode: true,
+          pos: [2.4, -5.2, 2.2],
+          radius: 0.72,
+          ptm: 'STAT1 Tyr701 Homodimer (GAF) → NOS2 / NOX2 / MHC-II',
+          mechanism: 'Activated by MΦ JAK1/2 downstream of IFNGR1/2, STAT1 homodimers induce NOS2 (iNOS), phagosomal ROS, and MHC Class II.',
+          knockoutPhenotype: 'Loss of M1 microbicidal killing and impaired antigen presentation.'
         },
 
-        // --- MACROPHAGE SECRETED CYTOKINES (AT PLASMA MEMBRANE RIM) ---
+        // --- MACROPHAGE SECRETED CYTOKINE EXIT NODES (PERIMETER ALIGNED TO TARGET CELLS) ---
         {
           id: 'sec_tnf',
           name: 'Secreted TNF-α (Soluble Trimer)',
           shortLabel: 'Secreted TNF-α',
           pathway: 'shared',
           cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Membrane Rim (Front-Left)',
+          compartment: 'Secretory Rim (Front-Left → Endothelium)',
           shape: 'cytokine',
           keyNode: true,
-          pos: [-12.0, -2.5, 6.6],
+          pos: [-13.8, -2.5, 4.2],
           radius: 0.72,
           ptm: 'TACE (ADAM17) Metalloprotease Shedding',
-          mechanism: 'Cleaved from membrane pro-TNF-α by ADAM17 to diffuse across the extracellular matrix.',
+          mechanism: 'Cleaved from membrane pro-TNF-α by ADAM17 to diffuse across the extracellular matrix toward Endothelial TNFR1.',
           knockoutPhenotype: 'Reduces Endothelial ICAM-1/VCAM-1 activation and weakens Neutrophil priming.'
         },
         {
-          id: 'sec_cxcl8',
-          name: 'Secreted CXCL8 (IL-8 Chemokine)',
-          shortLabel: 'Secreted CXCL8 (IL-8)',
+          id: 'sec_il6',
+          name: 'Secreted IL-6 (Pleiotropic Cytokine)',
+          shortLabel: 'Secreted IL-6',
           pathway: 'shared',
           cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Membrane Rim (Lower-Front-Left)',
+          compartment: 'Secretory Rim (Lower-Front-Left → Th17)',
           shape: 'cytokine',
-          keyNode: true,
-          pos: [-10.4, -6.8, 7.6],
-          radius: 0.68,
-          ptm: 'Heparan Sulfate Glycosaminoglycan Gradient Formation',
-          mechanism: 'Secreted ELR+ CXC chemokine that forms an immobilized haptotactic gradient on endothelial surfaces.',
-          knockoutPhenotype: 'Halts CXCR1/2-driven Neutrophil chemotaxis, LFA-1 integrin activation, and NETosis.'
-        },
-        {
-          id: 'sec_ifnb',
-          name: 'Secreted IFN-β (Type I Interferon)',
-          shortLabel: 'Secreted IFN-β',
-          pathway: 'shared',
-          cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Membrane Rim (Front-Right)',
-          shape: 'cytokine',
-          keyNode: true,
-          pos: [12.4, -1.6, 5.2],
-          radius: 0.72,
-          ptm: 'ER–Golgi Classical Exocytosis',
-          mechanism: 'Exported from the macrophage following TLR4-TRIF, cGAS-STING, or RIG-I-MAVS activation.',
-          knockoutPhenotype: 'Leaves Bystander Epithelial Cells unprotected against viral spread.'
-        },
-        {
-          id: 'sec_il12',
-          name: 'Secreted IL-12 (p35/p40 Heterodimer)',
-          shortLabel: 'Secreted IL-12',
-          pathway: 'shared',
-          cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Membrane Rim (Back-Center)',
-          shape: 'cytokine',
-          keyNode: true,
-          pos: [0.0, 6.4, -12.4],
-          radius: 0.72,
-          ptm: 'Disulfide-Linked p35/p40 Heterodimer Secretion',
-          mechanism: 'Bioactive IL-12p70 exported toward lymphoid effectors in the tissue microenvironment.',
-          knockoutPhenotype: 'Blocks CD4⁺ Th1 differentiation and reduces NK cell IFN-γ feedback.'
+          keyNode: false,
+          pos: [-11.5, -6.8, 5.2],
+          radius: 0.66,
+          ptm: 'NF-κB / AP-1-Driven Classical Secretion',
+          mechanism: 'Co-operates with IL-23 and IL-1β to activate gp130/STAT3 in naive CD4⁺ T cells during Th17 polarization.',
+          knockoutPhenotype: 'Attenuates acute-phase response and Th17 co-stimulation.'
         },
         {
           id: 'sec_il23_il6',
@@ -1223,18 +1184,111 @@
           shortLabel: 'Secreted IL-23',
           pathway: 'dectin1',
           cellType: 'Macrophage → Extracellular Space',
-          compartment: 'Secretory Membrane Rim (Back-Right)',
+          compartment: 'Secretory Rim (Lower-Front-Left → Th17)',
           shape: 'cytokine',
           keyNode: true,
-          pos: [9.8, 6.0, -8.4],
+          pos: [-8.2, -8.8, 7.8],
           radius: 0.72,
           ptm: 'CARD9 / c-Rel-Licensed p19/p40 Heterodimer Export',
-          mechanism: 'Bioactive IL-23 (p19/p40) exported across the extracellular space to stabilize and expand Th17 cells.',
+          mechanism: 'Bioactive IL-23 (p19/p40) exported across the extracellular space to stabilize and expand CD4⁺ Th17 cells.',
           knockoutPhenotype: 'Abolished in CARD9⁻/⁻ macrophages, collapsing CD4⁺ Th17 antifungal immunity.'
+        },
+        {
+          id: 'sec_cxcl8',
+          name: 'Secreted CXCL8 (IL-8 Chemokine)',
+          shortLabel: 'Secreted CXCL8 (IL-8)',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Rim (Back-Left → Neutrophil)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [-13.2, 2.2, -6.5],
+          radius: 0.68,
+          ptm: 'Heparan Sulfate Glycosaminoglycan Gradient Formation',
+          mechanism: 'Secreted ELR+ CXC chemokine that forms an immobilized haptotactic gradient to recruit Neutrophils.',
+          knockoutPhenotype: 'Halts CXCR1/2-driven Neutrophil chemotaxis, LFA-1 integrin activation, and NETosis.'
+        },
+        {
+          id: 'sec_il12',
+          name: 'Secreted IL-12 (p35/p40 Heterodimer)',
+          shortLabel: 'Secreted IL-12',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Rim (Bottom-Front → NK & Th1)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [2.2, -11.5, 7.8],
+          radius: 0.72,
+          ptm: 'Disulfide-Linked p35/p40 Heterodimer Secretion',
+          mechanism: 'Bioactive IL-12p70 exported toward NK cells and naive CD4⁺ T cells to drive IFN-γ and Th1 polarization.',
+          knockoutPhenotype: 'Blocks CD4⁺ Th1 differentiation and reduces NK cell IFN-γ feedback.'
+        },
+        {
+          id: 'sec_ifnb',
+          name: 'Secreted IFN-β (Type I Interferon)',
+          shortLabel: 'Secreted IFN-β',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Rim (Upper-Back-Right → Epithelium)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [8.8, 9.8, -6.2],
+          radius: 0.72,
+          ptm: 'ER–Golgi Classical Exocytosis',
+          mechanism: 'Exported from the macrophage following TLR4-TRIF, cGAS-STING, or RIG-I-MAVS activation toward Bystander Epithelial IFNAR1/2.',
+          knockoutPhenotype: 'Leaves Bystander Epithelial Cells unprotected against viral spread.'
+        },
+        {
+          id: 'sec_il1b_18',
+          name: 'Mature Secreted IL-1β & IL-18',
+          shortLabel: 'Mature IL-1β / IL-18',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Extracellular Exit at GSDMD Pore (Lower-Front-Right)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [12.2, -5.8, 8.6],
+          radius: 0.78,
+          ptm: '17 kDa Mature IL-1β & 18 kDa Mature IL-18 Release',
+          mechanism: 'Bioactive IL-1β and IL-18 stream through open N-GSDMD pores into the tissue microenvironment.',
+          knockoutPhenotype: 'Eliminates IL-1R1 vascular/Th17 co-stimulation and IL-18R NK cell IFN-γ synergy.'
+        },
+
+        // --- MACROPHAGE IFNGR1/2 FEEDBACK INPUT (LOWER-RIGHT RIM) ---
+        {
+          id: 'mf_ifngr',
+          name: 'Macrophage IFNGR1 / IFNGR2',
+          shortLabel: 'MΦ IFNGR1/2',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ — Feedback Input)',
+          compartment: 'Plasma Membrane Rim (Lower-Right)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [12.8, -6.2, 1.8],
+          radius: 0.76,
+          ptm: 'NK-Derived IFN-γ-Induced Receptor Dimerization',
+          mechanism: 'Receives returning IFN-γ from NK cells across the lower-right macrophage plasma membrane.',
+          knockoutPhenotype: 'Mendelian Susceptibility to Mycobacterial Disease (MSMD): macrophages cannot kill intracellular pathogens.'
+        },
+        {
+          id: 'mf_jak',
+          name: 'Macrophage JAK1 / JAK2 Kinases',
+          shortLabel: 'MΦ JAK1 / JAK2',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ — Feedback Kinase)',
+          compartment: 'Sub-Membrane Cytosol (Lower-Right)',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [9.6, -5.6, 2.0],
+          radius: 0.64,
+          ptm: 'Reciprocal JAK1/JAK2 Trans-Phosphorylation & STAT1 Docking',
+          mechanism: 'Phosphorylates IFNGR1 Tyr440 to recruit and phosphorylate STAT1 on Tyr701.',
+          knockoutPhenotype: 'Prevents STAT1 dimerization and classical M1 macrophage activation.'
         },
 
         // =========================================================================
-        // RESPONDER CELL 1: VASCULAR ENDOTHELIAL CELL
+        // RESPONDER CELL 1: VASCULAR ENDOTHELIAL CELL (Left / Front-Left)
         // =========================================================================
         {
           id: 'ec_tnfr1',
@@ -1246,7 +1300,7 @@
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [-18.2, -3.4, 7.6],
+          pos: [-20.4, -3.2, 4.6],
           radius: 0.72,
           ptm: 'TNFR1 Complex I (TRADD/RIPK1) & IL-1R1 Myddosome',
           mechanism: 'Detects macrophage-secreted TNF-α and NLRP3-cleaved IL-1β crossing the perivascular space.',
@@ -1261,7 +1315,7 @@
           compartment: 'Cytosol → Endothelial Nucleus',
           shape: 'tf',
           keyNode: false,
-          pos: [-23.4, -3.6, 8.0],
+          pos: [-25.0, -3.6, 5.2],
           radius: 0.64,
           ptm: 'IκBα Degradation & ICAM1/VCAM1 Transcription',
           mechanism: 'Endothelial NF-κB binds κB enhancers upstream of ICAM1, VCAM1, and E-selectin.',
@@ -1276,7 +1330,7 @@
           compartment: 'Luminal Apical Surface',
           shape: 'effector',
           keyNode: true,
-          pos: [-24.5, -6.2, 9.6],
+          pos: [-25.8, -1.6, 1.2],
           radius: 0.76,
           ptm: 'Apical Ig-Superfamily Integrin Ligand Presentation',
           mechanism: 'ICAM-1 binds high-affinity Neutrophil LFA-1 (αLβ2) integrins, halting rolling neutrophils for extravasation.',
@@ -1284,7 +1338,7 @@
         },
 
         // =========================================================================
-        // RESPONDER CELL 2: NEUTROPHIL
+        // RESPONDER CELL 2: NEUTROPHIL (Back-Left, Aligned with CXCL8 & Endothelium)
         // =========================================================================
         {
           id: 'neut_cxcr',
@@ -1296,7 +1350,7 @@
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [-17.4, -9.2, 11.4],
+          pos: [-19.8, 2.6, -7.8],
           radius: 0.72,
           ptm: 'Gi-Coupled GPCR Signaling & TNF-α Priming',
           mechanism: 'CXCL8 engages CXCR1/2 GPCRs while TNF-α primes granule mobilization and NADPH oxidase assembly.',
@@ -1311,7 +1365,7 @@
           compartment: 'Cytosol',
           shape: 'kinase',
           keyNode: false,
-          pos: [-20.8, -10.4, 12.8],
+          pos: [-23.4, 3.0, -9.2],
           radius: 0.62,
           ptm: 'Inside-Out Talin/Kindlin-3 Integrin Unfolding',
           mechanism: 'Gβγ activates PLCβ and PI3Kγ to open β2 integrins into their extended high-affinity state.',
@@ -1326,7 +1380,7 @@
           compartment: 'Membrane & Extracellular Trap',
           shape: 'effector',
           keyNode: true,
-          pos: [-23.2, -11.8, 13.8],
+          pos: [-25.6, 1.8, -5.6],
           radius: 0.78,
           ptm: 'LFA-1–ICAM-1 Binding, NOX2 O₂⁻ & PAD4 NETs',
           mechanism: 'Activated LFA-1 binds endothelial ICAM-1 for firm arrest; NOX2 generates superoxide burst and PAD4 forms NETs.',
@@ -1334,7 +1388,7 @@
         },
 
         // =========================================================================
-        // RESPONDER CELL 3: BYSTANDER EPITHELIAL CELL
+        // RESPONDER CELL 3: BYSTANDER EPITHELIAL CELL (Upper-Back-Right, Aligned with IFN-β)
         // =========================================================================
         {
           id: 'epi_ifnar',
@@ -1346,7 +1400,7 @@
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [18.8, -3.0, 7.2],
+          pos: [16.8, 12.2, -8.2],
           radius: 0.72,
           ptm: 'IFN-β-Induced Receptor Heterodimerization',
           mechanism: 'Binds macrophage-secreted IFN-β to juxtapose intracellular JAK1 and TYK2 kinases.',
@@ -1361,7 +1415,7 @@
           compartment: 'Cytosol → Epithelial Nucleus',
           shape: 'tf',
           keyNode: false,
-          pos: [23.2, -3.6, 8.0],
+          pos: [21.4, 13.0, -9.2],
           radius: 0.64,
           ptm: 'STAT1 Tyr701 / STAT2 Tyr690 Phospho & ISRE Binding',
           mechanism: 'JAK1 and TYK2 phosphorylate STAT1/STAT2, which bind IRF9 to form ISGF3 and activate ISRE promoters.',
@@ -1376,7 +1430,7 @@
           compartment: 'Cytosolic Antiviral Shield',
           shape: 'effector',
           keyNode: true,
-          pos: [25.6, -4.4, 8.8],
+          pos: [23.8, 13.6, -10.0],
           radius: 0.78,
           ptm: 'Viral Capsid Trapping, RNase L & eIF2α Arrest',
           mechanism: 'MxA GTPase rings trap viral nucleocapsids, OAS1/RNase L degrades viral RNA, and PKR halts viral translation.',
@@ -1384,7 +1438,7 @@
         },
 
         // =========================================================================
-        // RESPONDER CELL 4: NK CELL + BIDIRECTIONAL IFN-γ LOOP
+        // RESPONDER CELL 4: NK CELL + BIDIRECTIONAL IFN-γ LOOP (Bottom-Right)
         // =========================================================================
         {
           id: 'nk_receptors',
@@ -1396,7 +1450,7 @@
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [-15.4, 9.6, -10.2],
+          pos: [15.8, -12.4, 6.2],
           radius: 0.72,
           ptm: 'Synergistic IL-12Rβ1/β2 & IL-18Rα/β Up-Regulation',
           mechanism: 'IL-12 upregulates IL-18R expression while NLRP3-cleaved IL-18 synergizes with IL-12 to drive maximal IFN-γ.',
@@ -1411,7 +1465,7 @@
           compartment: 'Cytosol → NK Nucleus',
           shape: 'tf',
           keyNode: false,
-          pos: [-19.8, 10.6, -11.6],
+          pos: [20.2, -13.4, 6.8],
           radius: 0.64,
           ptm: 'TYK2/JAK2 STAT4 Tyr693 Phospho + MyD88 NF-κB',
           mechanism: 'Simultaneous STAT4 and NF-κB binding to the IFNG promoter triggers rapid IFN-γ transcription.',
@@ -1426,46 +1480,15 @@
           compartment: 'Secretory Synapse',
           shape: 'cytokine',
           keyNode: true,
-          pos: [-16.6, 12.2, -8.2],
+          pos: [18.8, -9.8, 3.8],
           radius: 0.74,
           ptm: 'Antiparallel Homodimer Paracrine Feedback',
           mechanism: 'NK cell secretes Type II Interferon (IFN-γ) back across the interstitial space onto Macrophage IFNGR1/2.',
           knockoutPhenotype: 'Macrophage lacks classical M1 IFN-γ licensing.'
         },
-        {
-          id: 'mf_ifngr',
-          name: 'Macrophage IFNGR1 / IFNGR2',
-          shortLabel: 'MΦ IFNGR1/2',
-          pathway: 'shared',
-          cellType: 'Macrophage (MΦ — Feedback Input)',
-          compartment: 'Plasma Membrane Rim (Back-Left)',
-          shape: 'receptor',
-          membraneAnchor: true,
-          keyNode: true,
-          pos: [-10.4, 8.4, -5.8],
-          radius: 0.76,
-          ptm: 'NK-Derived IFN-γ-Induced JAK1/JAK2 Activation',
-          mechanism: 'Receives returning IFN-γ from NK cells across the macrophage plasma membrane, activating JAK1/JAK2.',
-          knockoutPhenotype: 'Mendelian Susceptibility to Mycobacterial Disease (MSMD): macrophages cannot kill intracellular pathogens.'
-        },
-        {
-          id: 'mf_stat1_m1',
-          name: 'STAT1 Homodimer (GAF) → M1 Killing',
-          shortLabel: 'STAT1 → M1 iNOS / Killing',
-          pathway: 'shared',
-          cellType: 'Macrophage (MΦ — Classical Activation)',
-          compartment: 'Nucleus → Phagolysosome',
-          shape: 'effector',
-          keyNode: true,
-          pos: [-3.4, 1.8, -3.2],
-          radius: 0.74,
-          ptm: 'STAT1 Tyr701 Homodimer (GAF) → NOS2 / NOX2 / MHC-II',
-          mechanism: 'STAT1 homodimers induce NOS2 (iNOS nitric oxide), phagosomal NADPH oxidase, and MHC Class II antigen presentation.',
-          knockoutPhenotype: 'Loss of M1 microbicidal killing and impaired antigen presentation.'
-        },
 
         // =========================================================================
-        // RESPONDER CELL 5: NAIVE CD4+ T CELL (Th1 vs Th17)
+        // RESPONDER CELL 5: NAIVE CD4+ T CELL (Bottom-Front-Left, Th1 vs Th17)
         // =========================================================================
         {
           id: 'tc_il12r',
@@ -1473,11 +1496,11 @@
           shortLabel: 'T Cell IL-12R',
           pathway: 'shared',
           cellType: 'Naive CD4⁺ T Cell',
-          compartment: 'Plasma Membrane (Left Side)',
+          compartment: 'Plasma Membrane (Right Side)',
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: false,
-          pos: [15.4, 9.8, -10.8],
+          pos: [-4.4, -14.8, 10.6],
           radius: 0.66,
           ptm: 'IL-12p70 Binding & JAK2/TYK2 Activation',
           mechanism: 'Senses macrophage-secreted IL-12 during antigen presentation.',
@@ -1492,7 +1515,7 @@
           compartment: 'T Cell Nucleus & Effector',
           shape: 'effector',
           keyNode: true,
-          pos: [18.5, 11.8, -11.6],
+          pos: [-4.8, -18.2, 12.2],
           radius: 0.74,
           ptm: 'STAT4 → TBX21 (T-bet) Master Regulator Induction',
           mechanism: 'STAT4 induces T-bet, remodeling the IFNG locus to generate IFN-γ-producing Th1 cells.',
@@ -1500,18 +1523,18 @@
         },
         {
           id: 'tc_il23r_1r',
-          name: 'T Cell IL-23R / IL-1R1',
+          name: 'T Cell IL-23R / IL-1R1 / IL-6R',
           shortLabel: 'T Cell IL-23R / IL-1R1',
           pathway: 'dectin1',
           cellType: 'Naive CD4⁺ T Cell',
-          compartment: 'Plasma Membrane (Right Side)',
+          compartment: 'Plasma Membrane (Left Side)',
           shape: 'receptor',
           membraneAnchor: true,
           keyNode: true,
-          pos: [16.8, 8.6, -9.8],
+          pos: [-8.2, -14.2, 10.2],
           radius: 0.68,
           ptm: 'IL-23R JAK2/STAT3 + IL-1R1 MyD88 Co-Signaling',
-          mechanism: 'Integrates CARD9-driven macrophage IL-23 with NLRP3-cleaved IL-1β.',
+          mechanism: 'Integrates CARD9-driven macrophage IL-23 & IL-6 with NLRP3-cleaved IL-1β.',
           knockoutPhenotype: 'Blocks Th17 lineage stabilization and mucosal IL-17A/IL-22 immunity.'
         },
         {
@@ -1523,7 +1546,7 @@
           compartment: 'T Cell Nucleus & Effector',
           shape: 'effector',
           keyNode: true,
-          pos: [21.6, 10.2, -11.2],
+          pos: [-9.2, -17.6, 11.6],
           radius: 0.76,
           ptm: 'STAT3 Tyr705 Phospho → RORC (RORγt) Transcription',
           mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A and IL-22 secretion for antifungal barrier immunity.',
@@ -1531,20 +1554,24 @@
         }
       ],
       edges: [
-        // --- PRR 1: TLR4 ---
+        // --- SECTOR 1: TLR4 (LPS) ---
         { id: 'e_tlr4_1', source: 'lps', target: 'tlr4_surf', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_2', source: 'tlr4_surf', target: 'myd88', pathway: 'tlr4', type: 'activate' },
-        { id: 'e_tlr4_3', source: 'myd88', target: 'traf6', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_2b', source: 'myd88', target: 'irak', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_3', source: 'irak', target: 'traf6', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_4', source: 'traf6', target: 'tak1', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_5', source: 'tak1', target: 'mf_ikk', pathway: 'tlr4', type: 'activate' },
-        { id: 'e_tlr4_6', source: 'tak1', target: 'mkk_ap1', pathway: 'tlr4', type: 'translocate' },
+        { id: 'e_tlr4_6', source: 'tak1', target: 'mkk_mapk', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_6b', source: 'mkk_mapk', target: 'mf_ap1', pathway: 'tlr4', type: 'translocate' },
         { id: 'e_tlr4_7', source: 'lps', target: 'cd14', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_8', source: 'cd14', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
         { id: 'e_tlr4_9', source: 'tlr4_surf', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
         { id: 'e_tlr4_10', source: 'endo_tlr4', target: 'tram_trif', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_11', source: 'tram_trif', target: 'traf3', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_12', source: 'traf3', target: 'endo_tbk1', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_13', source: 'endo_tbk1', target: 'mf_irf3', pathway: 'tlr4', type: 'translocate' },
 
-        // --- PRR 2: DECTIN-1 (True Bifurcation at Syk) ---
+        // --- SECTOR 2: DECTIN-1 (True Bifurcation at Syk) ---
         { id: 'e_dec_1', source: 'beta_glucan', target: 'dectin1', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_2', source: 'dectin1', target: 'syk', pathway: 'dectin1', type: 'activate' },
         // Branch A: CARD9-Dependent CBM -> IKK/NF-kB & CARD9/c-Rel -> IL-23
@@ -1557,9 +1584,21 @@
         { id: 'e_dec_6a', source: 'syk', target: 'plcg2_ca', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_6b', source: 'plcg2_ca', target: 'nfat', pathway: 'dectin1', type: 'translocate' },
 
-        // --- PRR 3: NLRP3 INFLAMMASOME (Full 2-Signal Cascade) ---
-        { id: 'e_nlr_1', source: 'mf_nfkb', target: 'gene_nlrp3_prime', pathway: 'nlrp3', type: 'activate' },
-        { id: 'e_nlr_2', source: 'gene_nlrp3_prime', target: 'cytosolic_pro_il1', pathway: 'nlrp3', type: 'translocate' },
+        // --- SECTOR 3: RIG-I / MAVS ---
+        { id: 'e_rigi_1', source: 'viral_dsrna', target: 'rigi', pathway: 'rigi', type: 'activate' },
+        { id: 'e_rigi_2', source: 'rigi', target: 'mito_mavs', pathway: 'rigi', type: 'activate' },
+        { id: 'e_rigi_3', source: 'mito_mavs', target: 'mavs_tbk1', pathway: 'rigi', type: 'activate' },
+        { id: 'e_rigi_4', source: 'mavs_tbk1', target: 'mf_irf3', pathway: 'rigi', type: 'translocate' },
+
+        // --- SECTOR 4: cGAS-STING ---
+        { id: 'e_cgas_1', source: 'cytosolic_dsdna', target: 'cgas', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_2', source: 'cgas', target: 'er_sting', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_3', source: 'er_sting', target: 'golgi_sting', pathway: 'cgas', type: 'translocate' },
+        { id: 'e_cgas_4', source: 'golgi_sting', target: 'sting_tbk1', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_5', source: 'sting_tbk1', target: 'mf_irf3', pathway: 'cgas', type: 'translocate' },
+
+        // --- SECTOR 5: NLRP3 INFLAMMASOME (Full 2-Signal Cascade) ---
+        { id: 'e_nlr_1', source: 'mf_nfkb', target: 'cytosolic_pro_il1', pathway: 'nlrp3', type: 'translocate' },
         { id: 'e_nlr_2b', source: 'cytosolic_pro_il1', target: 'nlrp3_speck', pathway: 'nlrp3', type: 'activate' },
         { id: 'e_nlr_3', source: 'atp_damp', target: 'p2x7_kefflux', pathway: 'nlrp3', type: 'activate' },
         { id: 'e_nlr_3b', source: 'p2x7_kefflux', target: 'nlrp3_speck', pathway: 'nlrp3', type: 'activate' },
@@ -1569,35 +1608,16 @@
         { id: 'e_nlr_7', source: 'caspase1', target: 'sec_il1b_18', pathway: 'nlrp3', type: 'secrete' },
         { id: 'e_nlr_8', source: 'gsdmd_pore', target: 'sec_il1b_18', pathway: 'nlrp3', type: 'secrete' },
 
-        // --- PRR 4: cGAS-STING ---
-        { id: 'e_cgas_1', source: 'cytosolic_dsdna', target: 'cgas', pathway: 'cgas', type: 'activate' },
-        { id: 'e_cgas_2', source: 'cgas', target: 'cgamp', pathway: 'cgas', type: 'activate' },
-        { id: 'e_cgas_3', source: 'cgamp', target: 'er_sting', pathway: 'cgas', type: 'activate' },
-        { id: 'e_cgas_4', source: 'er_sting', target: 'golgi_sting', pathway: 'cgas', type: 'translocate' },
-        { id: 'e_cgas_5', source: 'golgi_sting', target: 'tbk1', pathway: 'cgas', type: 'activate' },
-
-        // --- PRR 5: RIG-I / MAVS ---
-        { id: 'e_rigi_1', source: 'viral_dsrna', target: 'rigi', pathway: 'rigi', type: 'activate' },
-        { id: 'e_rigi_2', source: 'rigi', target: 'mito_mavs', pathway: 'rigi', type: 'activate' },
-        { id: 'e_rigi_3', source: 'mito_mavs', target: 'traf3', pathway: 'rigi', type: 'activate' },
-
-        // --- SHARED CONVERGENCE & NUCLEAR TRANSCRIPTION ---
-        { id: 'e_sh_1', source: 'traf3', target: 'tbk1', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_2', source: 'tbk1', target: 'mf_irf3', pathway: 'shared', type: 'translocate' },
-        { id: 'e_sh_3', source: 'mf_irf3', target: 'gene_ifnb', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_4', source: 'gene_ifnb', target: 'sec_ifnb', pathway: 'shared', type: 'secrete' },
-
+        // --- SHARED NUCLEAR TRANSCRIPTION & SECRETORY EXITS ---
         { id: 'e_sh_5', source: 'mf_ikk', target: 'mf_nfkb', pathway: 'shared', type: 'translocate' },
-        { id: 'e_sh_6', source: 'mf_nfkb', target: 'gene_tnf_il6', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_7', source: 'mkk_ap1', target: 'gene_tnf_il6', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_8', source: 'nfat', target: 'gene_tnf_il6', pathway: 'dectin1', type: 'activate' },
-
-        { id: 'e_sh_9', source: 'mf_nfkb', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_10', source: 'mkk_ap1', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
-
-        { id: 'e_sh_12', source: 'gene_tnf_il6', target: 'sec_tnf', pathway: 'shared', type: 'secrete' },
-        { id: 'e_sh_13', source: 'gene_tnf_il6', target: 'sec_cxcl8', pathway: 'shared', type: 'secrete' },
-        { id: 'e_sh_14', source: 'gene_il12_23', target: 'sec_il12', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_6', source: 'mf_nfkb', target: 'sec_tnf', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_7', source: 'mf_ap1', target: 'sec_tnf', pathway: 'tlr4', type: 'secrete' },
+        { id: 'e_sh_8', source: 'nfat', target: 'sec_il6', pathway: 'dectin1', type: 'secrete' },
+        { id: 'e_sh_8b', source: 'mf_nfkb', target: 'sec_il6', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_9', source: 'mf_nfkb', target: 'sec_cxcl8', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_10', source: 'mf_nfkb', target: 'sec_il12', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_11', source: 'mf_ap1', target: 'sec_il12', pathway: 'tlr4', type: 'secrete' },
+        { id: 'e_sh_12', source: 'mf_irf3', target: 'sec_ifnb', pathway: 'shared', type: 'secrete' },
 
         // --- EXTRACELLULAR PARACRINE BRIDGES TO 5 RESPONDER CELLS ---
         { id: 'e_para_ec_tnf', source: 'sec_tnf', target: 'ec_tnfr1', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf59e0b },
@@ -1620,11 +1640,13 @@
         { id: 'e_nk_1', source: 'nk_receptors', target: 'nk_stat4_nfkb', pathway: 'shared', type: 'translocate' },
         { id: 'e_nk_2', source: 'nk_stat4_nfkb', target: 'nk_ifng_sec', pathway: 'shared', type: 'secrete' },
         { id: 'e_para_nk_feedback', source: 'nk_ifng_sec', target: 'mf_ifngr', pathway: 'shared', type: 'feedback', cytokineColor: 0x34d399 },
-        { id: 'e_mf_fb_1', source: 'mf_ifngr', target: 'mf_stat1_m1', pathway: 'shared', type: 'translocate' },
+        { id: 'e_mf_fb_1', source: 'mf_ifngr', target: 'mf_jak', pathway: 'shared', type: 'activate' },
+        { id: 'e_mf_fb_2', source: 'mf_jak', target: 'mf_stat1_m1', pathway: 'shared', type: 'translocate' },
 
         { id: 'e_para_tc_il12', source: 'sec_il12', target: 'tc_il12r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x818cf8 },
         { id: 'e_tc_1', source: 'tc_il12r', target: 'tc_th1', pathway: 'shared', type: 'translocate' },
         { id: 'e_para_tc_il23', source: 'sec_il23_il6', target: 'tc_il23r_1r', pathway: 'dectin1', type: 'paracrine', cytokineColor: 0x10b981 },
+        { id: 'e_para_tc_il6', source: 'sec_il6', target: 'tc_il23r_1r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x34d399 },
         { id: 'e_para_tc_il1b', source: 'sec_il1b_18', target: 'tc_il23r_1r', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
         { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'dectin1', type: 'translocate' }
       ]
@@ -1687,7 +1709,6 @@
       const activeNodes = new Set();
       const activeEdges = new Set();
 
-      // Signal 1 PAMP root stimuli (active unless pathway is hidden or knocked out)
       const signal1Stimuli = [
         { id: 'lps', pathway: 'tlr4' },
         { id: 'beta_glucan', pathway: 'dectin1' },
@@ -1701,7 +1722,6 @@
         }
       }
 
-      // Signal 2 NLRP3 triggers ONLY fire when signal2Active === true AND nlrp3 pathway is not hidden
       if (appState.signal2Active && appState.pathwayVisibility.nlrp3 !== 'hide') {
         for (const sig2Id of ['atp_damp', 'mt_ros']) {
           if (nodeMap.has(sig2Id) && !appState.knockedOutIds.has(sig2Id)) {
@@ -1721,24 +1741,20 @@
           if (!activeNodes.has(edge.source)) continue;
           if (appState.knockedOutIds.has(edge.source) || appState.knockedOutIds.has(edge.target)) continue;
 
-          // Gate 1: Endosomal TLR4 requires BOTH surface TLR4/MD-2 and CD14
           if (edge.target === 'endo_tlr4') {
             if (!activeNodes.has('cd14') || !activeNodes.has('tlr4_surf')) continue;
           }
 
-          // Gate 2: NLRP3-NEK7-ASC Speck strictly requires Signal 1 (cytosolic_pro_il1) AND Signal 2 (p2x7_kefflux OR mt_ros)
           if (edge.target === 'nlrp3_speck') {
             const hasSignal1 = activeNodes.has('cytosolic_pro_il1');
             const hasSignal2 = appState.signal2Active && (activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros'));
             if (!hasSignal1 || !hasSignal2) continue;
           }
 
-          // Gate 3: Mature IL-1β/IL-18 requires Caspase-1 cleavage AND open N-GSDMD pores
           if (edge.target === 'sec_il1b_18') {
             if (!activeNodes.has('caspase1') || !activeNodes.has('gsdmd_pore')) continue;
           }
 
-          // Gate 4: CD4+ Th17 polarization strictly requires CARD9-dependent IL-23
           if (edge.target === 'tc_th17') {
             if (!activeNodes.has('sec_il23_il6')) continue;
           }
@@ -1892,27 +1908,32 @@
 
     const cameraAnim = {
       active: false,
-      targetPos: new THREE.Vector3(0, 12, 46),
-      targetLook: new THREE.Vector3(0, -0.5, 0)
+      targetPos: new THREE.Vector3(0, 12, 48),
+      targetLook: new THREE.Vector3(0, -1.0, 0)
     };
 
     const keysPressed = new Set();
 
+    // Dedicated sector & responder camera presets for the 360-degree layout
     const CAMERA_PRESETS = {
-      overview: { pos: new THREE.Vector3(0, 12, 46), look: new THREE.Vector3(0, -0.5, 0) },
-      membrane: { pos: new THREE.Vector3(-19, 4, 21), look: new THREE.Vector3(-9, 1.5, 4) },
-      endosome: { pos: new THREE.Vector3(12, 10, 14), look: new THREE.Vector3(6.4, 6.2, 4.4) },
-      ergolgi: { pos: new THREE.Vector3(-13, 10, -13), look: new THREE.Vector3(-6.0, 5.2, -3.8) },
-      mito: { pos: new THREE.Vector3(-13, -2, 14), look: new THREE.Vector3(-7.2, -3.6, 4.8) },
-      nucleus: { pos: new THREE.Vector3(0, -2.5, 14), look: new THREE.Vector3(0, -5.8, 0) },
-      vascular: { pos: new THREE.Vector3(-23, -3, 25), look: new THREE.Vector3(-21, -7.0, 10) },
-      tcell: { pos: new THREE.Vector3(0, 19, -29), look: new THREE.Vector3(0, 10.4, -11.0) }
+      overview: { pos: new THREE.Vector3(0, 12, 48), look: new THREE.Vector3(0, -1.0, 0) },
+      macrophage: { pos: new THREE.Vector3(0, 7, 32), look: new THREE.Vector3(0, 0.2, 0) },
+      tlr4: { pos: new THREE.Vector3(-19, 13, -15), look: new THREE.Vector3(-6.5, 5.5, -3.2) },
+      dectin1: { pos: new THREE.Vector3(-17, 5, 22), look: new THREE.Vector3(-7.5, 1.2, 6.2) },
+      cgas: { pos: new THREE.Vector3(17, 12, 16), look: new THREE.Vector3(6.8, 4.0, 2.0) },
+      rigi: { pos: new THREE.Vector3(20, 4, -15), look: new THREE.Vector3(7.6, 0.0, -3.5) },
+      nlrp3: { pos: new THREE.Vector3(18, -3, 21), look: new THREE.Vector3(8.2, -3.6, 6.4) },
+      nucleus: { pos: new THREE.Vector3(0, -1.5, 15), look: new THREE.Vector3(0, -4.8, 0.5) },
+      vascular: { pos: new THREE.Vector3(-26, 2, 14), look: new THREE.Vector3(-22.5, -1.5, -1.5) },
+      epi: { pos: new THREE.Vector3(25, 18, -22), look: new THREE.Vector3(19.5, 12.6, -9.0) },
+      nk: { pos: new THREE.Vector3(24, -14, 18), look: new THREE.Vector3(17.5, -11.5, 5.2) },
+      tcell: { pos: new THREE.Vector3(-8, -19, 26), look: new THREE.Vector3(-6.8, -15.8, 11.0) }
     };
 
     function initThreeScene() {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x050912);
-      scene.fog = new THREE.FogExp2(0x050912, 0.0068);
+      scene.fog = new THREE.FogExp2(0x050912, 0.0064);
 
       const width = container.clientWidth || window.innerWidth;
       const height = container.clientHeight || window.innerHeight;
@@ -1944,7 +1965,7 @@
       controls.panSpeed = 0.9;
       controls.zoomSpeed = 1.15;
       controls.minDistance = 4.5;
-      controls.maxDistance = 90;
+      controls.maxDistance = 95;
       controls.target.copy(CAMERA_PRESETS.overview.look);
       controls.addEventListener('start', () => {
         cameraAnim.active = false;
@@ -1970,15 +1991,15 @@
       backLight.position.set(-20, 18, -32);
       scene.add(backLight);
 
-      const mfLight = new THREE.PointLight(0x38bdf8, 1.35, 30);
+      const mfLight = new THREE.PointLight(0x38bdf8, 1.35, 32);
       mfLight.position.set(0, 0, 2);
       scene.add(mfLight);
     }
 
     function buildSixCellMicroenvironment() {
-      // CENTRAL MACROPHAGE PLASMA MEMBRANE DOME
+      // CENTRAL MACROPHAGE PLASMA MEMBRANE DOME (Radius 14.8)
       const mfShell = new THREE.Mesh(
-        new THREE.SphereGeometry(14, 56, 40),
+        new THREE.SphereGeometry(14.8, 56, 40),
         new THREE.MeshPhysicalMaterial({
           color: 0x38bdf8,
           emissive: 0x0284c7,
@@ -1993,22 +2014,22 @@
       scene.add(mfShell);
 
       const rimRing = new THREE.Mesh(
-        new THREE.TorusGeometry(14.0, 0.05, 10, 96),
+        new THREE.TorusGeometry(14.8, 0.05, 10, 96),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 })
       );
       rimRing.rotation.x = Math.PI / 2.3;
       scene.add(rimRing);
 
       const mfWire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(14.04, 2)),
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(14.84, 2)),
         new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.1 })
       );
       scene.add(mfWire);
 
-      // 1. Early Endosome
-      const endoPos = new THREE.Vector3(6.4, 6.2, 4.4);
+      // 1. Early Endosome at (-2.2, 7.2, -4.8), radius 2.7 (Upper-Center-Back, TLR4 TRIF hub)
+      const endoPos = new THREE.Vector3(-2.2, 7.2, -4.8);
       const endoMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(2.3, 32, 24),
+        new THREE.SphereGeometry(2.7, 32, 24),
         new THREE.MeshPhysicalMaterial({
           color: 0x06b6d4,
           emissive: 0x0e7490,
@@ -2023,19 +2044,40 @@
       scene.add(endoMesh);
 
       const endoWire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.33, 1)),
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.73, 1)),
         new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24 })
       );
       endoWire.position.copy(endoPos);
       scene.add(endoWire);
 
-      // 2. ER & Golgi Stacks
-      const erPos = new THREE.Vector3(-6.0, 5.2, -3.8);
+      // 2. ER at (7.8, 5.2, 2.2) & Golgi Stacks at (4.6, 2.6, 1.8) (Upper-Right / Front-Right, cGAS-STING)
+      const erPos = new THREE.Vector3(7.8, 5.2, 2.2);
       for (let s = 0; s < 3; s++) {
-        const cisternaGeo = new THREE.SphereGeometry(1, 28, 18);
-        cisternaGeo.scale(2.5 - s * 0.25, 0.35, 1.8 - s * 0.2);
-        const cisterna = new THREE.Mesh(
-          cisternaGeo,
+        const erGeo = new THREE.SphereGeometry(1, 28, 18);
+        erGeo.scale(2.4 - s * 0.22, 0.34, 1.8 - s * 0.18);
+        const erCisterna = new THREE.Mesh(
+          erGeo,
+          new THREE.MeshPhysicalMaterial({
+            color: 0x8b5cf6,
+            emissive: 0x5b21b6,
+            emissiveIntensity: 0.24,
+            transparent: true,
+            opacity: 0.22,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        erCisterna.position.set(erPos.x, erPos.y + (s - 1) * 0.85, erPos.z);
+        erCisterna.rotation.z = -0.24;
+        scene.add(erCisterna);
+      }
+
+      const golgiPos = new THREE.Vector3(4.6, 2.6, 1.8);
+      for (let g = 0; g < 3; g++) {
+        const gGeo = new THREE.SphereGeometry(1, 26, 16);
+        gGeo.scale(2.0 - g * 0.2, 0.3, 1.5 - g * 0.15);
+        const golgiCisterna = new THREE.Mesh(
+          gGeo,
           new THREE.MeshPhysicalMaterial({
             color: 0x14b8a6,
             emissive: 0x0f766e,
@@ -2046,15 +2088,15 @@
             depthWrite: false
           })
         );
-        cisterna.position.set(erPos.x, erPos.y + (s - 1) * 0.9, erPos.z);
-        cisterna.rotation.z = 0.22;
-        scene.add(cisterna);
+        golgiCisterna.position.set(golgiPos.x, golgiPos.y + (g - 1) * 0.72, golgiPos.z);
+        golgiCisterna.rotation.z = -0.35;
+        scene.add(golgiCisterna);
       }
 
-      // 3. Mitochondrion
-      const mitoPos = new THREE.Vector3(-7.2, -3.6, 4.8);
+      // 3. Mitochondrion at (8.2, -1.2, -3.6) (Mid-Right / Back-Right, RIG-I/MAVS & mtROS)
+      const mitoPos = new THREE.Vector3(8.2, -1.2, -3.6);
       const mitoGeo = new THREE.SphereGeometry(1, 32, 24);
-      mitoGeo.scale(2.5, 1.35, 1.45);
+      mitoGeo.scale(2.6, 1.45, 1.65);
       const mitoMesh = new THREE.Mesh(
         mitoGeo,
         new THREE.MeshPhysicalMaterial({
@@ -2068,7 +2110,7 @@
         })
       );
       mitoMesh.position.copy(mitoPos);
-      mitoMesh.rotation.set(0.2, 0.35, 0.35);
+      mitoMesh.rotation.set(-0.18, -0.3, -0.32);
       scene.add(mitoMesh);
 
       const mitoWire = new THREE.LineSegments(
@@ -2079,10 +2121,10 @@
       mitoWire.rotation.copy(mitoMesh.rotation);
       scene.add(mitoWire);
 
-      // 4. Double-Membrane Nucleus + Chromatin Rings
-      const nucPos = new THREE.Vector3(0.0, -5.8, 0.0);
+      // 4. Bottom-Center Double-Membrane Nucleus at (0, -5.2, 0), radius 4.3
+      const nucPos = new THREE.Vector3(0.0, -5.2, 0.0);
       const nucOuter = new THREE.Mesh(
-        new THREE.SphereGeometry(3.8, 40, 30),
+        new THREE.SphereGeometry(4.3, 42, 32),
         new THREE.MeshPhysicalMaterial({
           color: 0x6366f1,
           emissive: 0x3730a3,
@@ -2097,24 +2139,26 @@
       scene.add(nucOuter);
 
       const nucInner = new THREE.Mesh(
-        new THREE.SphereGeometry(3.45, 28, 20),
+        new THREE.SphereGeometry(3.92, 28, 20),
         new THREE.MeshBasicMaterial({ color: 0x818cf8, wireframe: true, transparent: true, opacity: 0.12 })
       );
       nucInner.position.copy(nucPos);
       scene.add(nucInner);
 
       const nucPoreRing = new THREE.Mesh(
-        new THREE.TorusGeometry(3.82, 0.045, 10, 72),
+        new THREE.TorusGeometry(4.32, 0.048, 10, 76),
         new THREE.MeshBasicMaterial({ color: 0xa5b4fc, transparent: true, opacity: 0.28 })
       );
       nucPoreRing.position.copy(nucPos);
       nucPoreRing.rotation.x = Math.PI / 2;
       scene.add(nucPoreRing);
 
-      // 5 SURROUNDING RESPONDER CELLS
-      addResponderCellShell(new THREE.Vector3(-22.5, -3.8, 8.2), [4.8, 2.8, 3.4], 0xf59e0b, 0xb45309, [-23.8, -3.6, 8.0], 1.35);
+      // 5 SURROUNDING RESPONDER CELLS (Aligned with perimeter cytokine exit nodes)
+      // 1. Vascular Endothelial Cell (Left / Front-Left)
+      addResponderCellShell(new THREE.Vector3(-23.6, -2.8, 3.8), [4.6, 2.8, 3.4], 0xf59e0b, 0xb45309, [-24.6, -3.4, 5.0], 1.35);
 
-      const neutCenter = new THREE.Vector3(-20.8, -10.5, 12.8);
+      // 2. Neutrophil (Back-Left, aligned with CXCL8 & Endothelial ICAM-1)
+      const neutCenter = new THREE.Vector3(-22.8, 2.5, -7.6);
       const neutShell = new THREE.Mesh(
         new THREE.SphereGeometry(3.8, 36, 28),
         new THREE.MeshPhysicalMaterial({
@@ -2147,16 +2191,21 @@
         scene.add(lobe);
       }
 
-      addResponderCellShell(new THREE.Vector3(23.0, -3.6, 8.0), [4.5, 3.2, 3.4], 0x06b6d4, 0x0e7490, [23.2, -3.6, 8.0], 1.4);
-      addResponderCellShell(new THREE.Vector3(-18.5, 10.5, -10.8), [3.9, 3.9, 3.9], 0x34d399, 0x065f46, [-19.8, 10.6, -11.6], 1.75);
-      addResponderCellShell(new THREE.Vector3(18.8, 10.4, -11.0), [4.1, 4.1, 4.1], 0x818cf8, 0x3730a3, [19.5, 10.8, -11.4], 1.85);
+      // 3. Bystander Epithelial Cell (Upper-Back-Right, aligned with Secreted IFN-β)
+      addResponderCellShell(new THREE.Vector3(20.6, 13.0, -9.0), [4.5, 3.1, 3.3], 0x06b6d4, 0x0e7490, [21.2, 13.0, -9.2], 1.4);
+
+      // 4. NK Cell (Bottom-Right, aligned with IL-12, IL-18 & IFNGR1/2 return)
+      addResponderCellShell(new THREE.Vector3(18.2, -12.0, 5.6), [3.9, 3.9, 3.9], 0x34d399, 0x065f46, [19.8, -13.2, 6.6], 1.75);
+
+      // 5. Naive CD4+ T Cell (Bottom-Front-Left, aligned with IL-12, IL-23 & IL-6)
+      addResponderCellShell(new THREE.Vector3(-6.8, -16.4, 11.2), [4.2, 4.0, 4.0], 0x818cf8, 0x3730a3, [-7.0, -17.8, 11.8], 1.85);
 
       // Ambient Interstitial Matrix Particles
       const partCount = 180;
       const partPos = new Float32Array(partCount * 3);
       for (let i = 0; i < partCount; i++) {
-        partPos[i * 3] = (Math.random() - 0.5) * 62;
-        partPos[i * 3 + 1] = (Math.random() - 0.5) * 32;
+        partPos[i * 3] = (Math.random() - 0.5) * 64;
+        partPos[i * 3 + 1] = (Math.random() - 0.5) * 38;
         partPos[i * 3 + 2] = (Math.random() - 0.5) * 38;
       }
       const partGeo = new THREE.BufferGeometry();
@@ -2169,17 +2218,17 @@
       })));
 
       // Compartment & Cell Banners
-      registerCellBanner('PLASMA MEMBRANE (MΦ)', new THREE.Vector3(0, 14.9, 0), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
-      registerCellBanner('EARLY ENDOSOME', new THREE.Vector3(6.4, 8.9, 4.4), 'text-cyan-300/85 bg-cyan-950/65 border-cyan-500/30');
-      registerCellBanner('ER & GOLGI', new THREE.Vector3(-6.0, 7.8, -3.8), 'text-teal-300/85 bg-teal-950/65 border-teal-500/30');
-      registerCellBanner('MITOCHONDRION', new THREE.Vector3(-7.2, -1.7, 4.8), 'text-fuchsia-300/85 bg-fuchsia-950/65 border-fuchsia-500/30');
-      registerCellBanner('NUCLEUS', new THREE.Vector3(0, -10.1, 0), 'text-indigo-300/85 bg-indigo-950/65 border-indigo-500/30');
+      registerCellBanner('PLASMA MEMBRANE (MΦ)', new THREE.Vector3(0, 15.7, 0), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
+      registerCellBanner('EARLY ENDOSOME', new THREE.Vector3(-2.2, 10.3, -4.8), 'text-cyan-300/85 bg-cyan-950/65 border-cyan-500/30');
+      registerCellBanner('ER & GOLGI', new THREE.Vector3(7.6, 7.6, 2.2), 'text-violet-300/85 bg-violet-950/65 border-violet-500/30');
+      registerCellBanner('MITOCHONDRION', new THREE.Vector3(8.2, 0.8, -3.6), 'text-fuchsia-300/85 bg-fuchsia-950/65 border-fuchsia-500/30');
+      registerCellBanner('NUCLEUS', new THREE.Vector3(0, -10.0, 0), 'text-indigo-300/85 bg-indigo-950/65 border-indigo-500/30');
 
-      registerCellBanner('VASCULAR ENDOTHELIUM', new THREE.Vector3(-22.5, -0.3, 8.2), 'text-amber-300 bg-amber-950/80 border-amber-500/40');
-      registerCellBanner('NEUTROPHIL (PMN)', new THREE.Vector3(-20.8, -14.8, 12.8), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
-      registerCellBanner('BYSTANDER EPITHELIUM', new THREE.Vector3(23.0, 0.2, 8.0), 'text-cyan-300 bg-cyan-950/80 border-cyan-500/40');
-      registerCellBanner('NK CELL (IFN-γ LOOP)', new THREE.Vector3(-18.5, 15.1, -10.8), 'text-emerald-300 bg-emerald-950/80 border-emerald-500/40');
-      registerCellBanner('NAIVE CD4⁺ T CELL', new THREE.Vector3(18.8, 15.2, -11.0), 'text-indigo-300 bg-indigo-950/80 border-indigo-500/40');
+      registerCellBanner('VASCULAR ENDOTHELIUM', new THREE.Vector3(-23.6, 0.6, 3.8), 'text-amber-300 bg-amber-950/80 border-amber-500/40');
+      registerCellBanner('NEUTROPHIL (PMN)', new THREE.Vector3(-22.8, 6.8, -7.6), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
+      registerCellBanner('BYSTANDER EPITHELIUM', new THREE.Vector3(20.6, 16.7, -9.0), 'text-cyan-300 bg-cyan-950/80 border-cyan-500/40');
+      registerCellBanner('NK CELL (IFN-γ LOOP)', new THREE.Vector3(18.2, -16.5, 5.6), 'text-emerald-300 bg-emerald-950/80 border-emerald-500/40');
+      registerCellBanner('NAIVE CD4⁺ T CELL', new THREE.Vector3(-6.8, -21.0, 11.2), 'text-indigo-300 bg-indigo-950/80 border-indigo-500/40');
     }
 
     function addResponderCellShell(center, radii, colorHex, emissiveHex, nucCoords, nucRadius) {
@@ -3315,7 +3364,7 @@
       cameraAnim.targetLook.copy(target.look);
       cameraAnim.active = true;
 
-      ['overview', 'membrane', 'endosome', 'ergolgi', 'mito', 'nucleus', 'vascular', 'tcell'].forEach(k => {
+      ['overview', 'macrophage', 'tlr4', 'dectin1', 'cgas', 'rigi', 'nlrp3', 'nucleus', 'vascular', 'epi', 'nk', 'tcell'].forEach(k => {
         const btn = document.getElementById(`cam-${k}`);
         if (!btn) return;
         btn.className = k === presetKey
