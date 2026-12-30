@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Immune Microenvironment Explorer — 5 PRRs &amp; 6-Cell Paracrine Crosstalk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r160 Import Map (Three, OrbitControls with zoomToCursor, CSS2DRenderer) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050912;
+      color: #f8fafc;
+      overflow: hidden;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* CSS2D Projected HTML Labels */
+    .node-label-3d {
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.16s ease, transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+      margin-top: -18px;
+    }
+    .node-label-3d:hover {
+      z-index: 40 !important;
+      transform: scale(1.08);
+    }
+    .cell-banner-3d {
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden">
+
+  <!-- TOP SCIENTIFIC HUD BAR -->
+  <header class="bg-slate-950/95 backdrop-blur-md border-b border-slate-800/90 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-rose-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/20 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight leading-tight">
+            3D Immune Microenvironment Explorer
+          </h1>
+          <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            5 Macrophage PRRs • 2-Signal NLRP3 • 6-Cell Paracrine &amp; IFN-γ Loop
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">
+          Scroll to zoom toward cursor • Right-drag / WASD to pan • Double-click any protein to focus camera • Press <span class="mono text-slate-300">R</span> to reset
+        </p>
+      </div>
+    </div>
+
+    <!-- Global Controls -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <!-- Infection Scenario Presets -->
+      <div class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1.5">Scenario:</span>
+        <button onclick="applyScenario('all')" id="scen-all" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition">All 5 PRRs</button>
+        <button onclick="applyScenario('nlrp3')" id="scen-nlrp3" class="px-2 py-1 rounded-lg text-[11px] font-medium text-rose-300 hover:text-white transition">NLRP3 (2-Signal)</button>
+        <button onclick="applyScenario('bacterial')" id="scen-bacterial" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition">Gram-Neg</button>
+        <button onclick="applyScenario('fungal')" id="scen-fungal" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition">Fungal</button>
+        <button onclick="applyScenario('viral')" id="scen-viral" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition">Viral</button>
+      </div>
+
+      <!-- Label Density Toggle -->
+      <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" role="group">
+        <button id="lbl-mode-key" onclick="setLabelMode('key')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition">
+          Key Hubs
+        </button>
+        <button id="lbl-mode-all" onclick="setLabelMode('all')" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition">
+          All Labels
+        </button>
+      </div>
+
+      <!-- Signal Pulse Toggle -->
+      <button id="btn-pulse" onclick="togglePulse()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/35 hover:bg-teal-500/25 transition">
+        <span id="pulse-dot" class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+        <span>Flow</span>
+      </button>
+
+      <!-- Knockout Click Mode -->
+      <button id="btn-ko-mode" onclick="toggleKnockoutMode()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-rose-500/60 hover:text-rose-300 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+        <span id="ko-mode-label">KO Click: Off</span>
+      </button>
+
+      <!-- Reset View Button -->
+      <button onclick="flyToCamera('overview')" title="Reset camera to Tissue Overview (Shortcut: R)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 transition">
+        <span>Reset View</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- 3D WEBGL VIEWPORT -->
+    <main id="webgl-container" class="relative flex-1 h-full w-full overflow-hidden bg-[#050912] cursor-grab active:cursor-grabbing">
+
+      <!-- TOP-LEFT FLOATING: ANTI-CLUTTER 3-WAY PATHWAY VISIBILITY MATRIX -->
+      <div class="absolute top-3 left-3 z-20 bg-slate-950/92 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800/95 shadow-2xl w-[290px] sm:w-[318px]">
+        <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-800/90">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">PRR Pathway Visibility Filter</span>
+          <button onclick="setAllPathwaysMode('show')" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 transition">
+            Show All
+          </button>
+        </div>
+
+        <div id="pathway-filter-rows" class="space-y-1.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Smart Solo / 2-Signal NLRP3 Status Banner -->
+        <div id="nlrp3-status-banner" class="hidden mt-2 px-2.5 py-1.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-[10px] text-rose-200 leading-snug">
+          <span class="font-bold text-rose-300">2-Signal Mode:</span> Signal 1 Priming (Ghosted) + Signal 2 Active → Caspase-1 &amp; N-GSDMD Pore Secretion
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT (OF CANVAS): KNOCKOUT & DRUG INHIBITOR SANDBOX -->
+      <div class="hidden xl:flex flex-col gap-1.5 absolute top-3 right-3 z-20 bg-slate-950/92 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800/95 shadow-2xl max-w-[285px]">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Knockout / Drug Sandbox</span>
+          <button onclick="applyPerturbationPreset('wt')" class="text-[10px] font-semibold text-teal-400 hover:text-teal-300">Reset WT</button>
+        </div>
+        <div class="flex flex-wrap gap-1">
+          <button onclick="applyPerturbationPreset('wt')" id="preset-wt" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition">Wild-Type</button>
+          <button onclick="applyPerturbationPreset('unprimed')" id="preset-unprimed" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">No Signal 1 Priming</button>
+          <button onclick="applyPerturbationPreset('mcc950')" id="preset-mcc950" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MCC950 (NLRP3 Inhib.)</button>
+          <button onclick="applyPerturbationPreset('vx765')" id="preset-vx765" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">VX-765 (Casp-1 Inhib.)</button>
+          <button onclick="applyPerturbationPreset('gsdmd')" id="preset-gsdmd" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">GSDMD⁻/⁻ (No Pore)</button>
+          <button onclick="applyPerturbationPreset('myd88')" id="preset-myd88" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MyD88⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('card9')" id="preset-card9" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">CARD9⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('sting')" id="preset-sting" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">STING⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('mavs')" id="preset-mavs" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MAVS⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('tnfr1')" id="preset-tnfr1" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Endo TNFR1⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('ifnar1')" id="preset-ifnar1" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Epi IFNAR1⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('jak')" id="preset-jak" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">JAK1/2 Inhib.</button>
+        </div>
+      </div>
+
+      <!-- BOTTOM FLOATING: 3D CAMERA FLY-TO BAR -->
+      <div class="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-1 bg-slate-950/92 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800/95 shadow-2xl max-w-[calc(100%-1.5rem)]">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1.5">Camera:</span>
+        <button onclick="flyToCamera('overview')" id="cam-overview" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white transition">Tissue Overview</button>
+        <button onclick="flyToCamera('membrane')" id="cam-membrane" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">Membrane Receptors</button>
+        <button onclick="flyToCamera('nlrp3')" id="cam-nlrp3" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">NLRP3 &amp; Cytosol</button>
+        <button onclick="flyToCamera('organelles')" id="cam-organelles" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">Endosome &amp; ER/Golgi</button>
+        <button onclick="flyToCamera('nucleus')" id="cam-nucleus" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">Nucleus</button>
+        <button onclick="flyToCamera('vascular')" id="cam-vascular" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">Endothelial &amp; Neutrophil</button>
+        <button onclick="flyToCamera('lymphoid')" id="cam-lymphoid" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">NK &amp; T Cell</button>
+        <button onclick="flyToCamera('epithelial')" id="cam-epithelial" class="px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition">Epithelial Cell</button>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: 6-CELL MICROENVIRONMENT READOUT + PROTEIN INSPECTOR -->
+    <aside class="w-full lg:w-[415px] xl:w-[440px] bg-slate-950/95 backdrop-blur-xl border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col h-[46vh] lg:h-full shrink-0 z-30">
+
+      <!-- LIVE 6-CELL EFFECTOR DASHBOARD -->
+      <div class="p-3 bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-800 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">6-Cell Tissue Effector Status</h2>
+          </div>
+          <span id="ko-count-badge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            0 Knockouts
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <!-- 1. Macrophage M1 & NLRP3 Pyroptosis -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">1. MΦ M1 &amp; IL-1β/18</span>
+              <span id="status-mf-m1" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">MAXIMAL</span>
+            </div>
+            <p id="desc-mf-m1" class="text-[10px] text-slate-400 mt-0.5 truncate">GSDMD pores + NK IFN-γ iNOS</p>
+          </div>
+
+          <!-- 2. Endothelial Adhesion -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">2. Endothelium</span>
+              <span id="status-endo" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ACTIVE</span>
+            </div>
+            <p id="desc-endo" class="text-[10px] text-slate-400 mt-0.5 truncate">TNF-α + IL-1β → ICAM-1/VCAM-1</p>
+          </div>
+
+          <!-- 3. Neutrophil Recruitment & NETs -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">3. Neutrophil</span>
+              <span id="status-neut" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ROS/NETs</span>
+            </div>
+            <p id="desc-neut" class="text-[10px] text-slate-400 mt-0.5 truncate">CXCL8 + ICAM-1 LFA-1 arrest</p>
+          </div>
+
+          <!-- 4. Bystander Epithelial Antiviral -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">4. Epithelial ISGs</span>
+              <span id="status-epi" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SHIELDED</span>
+            </div>
+            <p id="desc-epi" class="text-[10px] text-slate-400 mt-0.5 truncate">IFN-β → ISGF3 → MxA/OAS</p>
+          </div>
+
+          <!-- 5. NK Cell Bidirectional Loop -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">5. NK IFN-γ Loop</span>
+              <span id="status-nk" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ACTIVE</span>
+            </div>
+            <p id="desc-nk" class="text-[10px] text-slate-400 mt-0.5 truncate">IL-12 + IL-18 → IFN-γ return</p>
+          </div>
+
+          <!-- 6. CD4+ T Cell Polarization -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-100">6. CD4⁺ T Cell</span>
+              <span id="status-tcell" class="px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Th1 + Th17</span>
+            </div>
+            <p id="desc-tcell" class="text-[10px] text-slate-400 mt-0.5 truncate">T-bet (IFN-γ) &amp; RORγt (IL-17A)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROTEIN / NODE BIOCHEMICAL INSPECTOR -->
+      <div id="inspector-drawer" class="flex-1 overflow-y-auto p-4 space-y-3.5">
+        <!-- Dynamically populated -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- MAIN APPLICATION MODULE (THREE.JS r160) -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+    /**
+     * ============================================================================
+     * 1. PATHWAY METADATA & COLOR CONFIGURATION (5 MACROPHAGE PRRs + SHARED)
+     * ============================================================================
+     */
+    const PATHWAY_META = {
+      tlr4: {
+        id: 'tlr4',
+        label: 'TLR4 (LPS)',
+        sub: 'MyD88 & Endosomal TRIF',
+        hex: 0xf59e0b,
+        dotClass: 'bg-amber-400',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+      },
+      dectin1: {
+        id: 'dectin1',
+        label: 'Dectin-1 (β-Glucan)',
+        sub: 'Syk → CARD9–BCL10–MALT1',
+        hex: 0x10b981,
+        dotClass: 'bg-emerald-400',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+      },
+      nlrp3: {
+        id: 'nlrp3',
+        label: 'NLRP3 Inflammasome',
+        sub: '2-Signal Priming + Caspase-1',
+        hex: 0xf43f5e,
+        dotClass: 'bg-rose-400',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+      },
+      cgas: {
+        id: 'cgas',
+        label: 'cGAS–STING (dsDNA)',
+        sub: 'cGAMP → ER-to-Golgi STING',
+        hex: 0x06b6d4,
+        dotClass: 'bg-cyan-400',
+        badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+      },
+      rigi: {
+        id: 'rigi',
+        label: 'RIG-I / MAVS (dsRNA)',
+        sub: 'Mitochondrial MAVS Polymer',
+        hex: 0xa855f7,
+        dotClass: 'bg-purple-400',
+        badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/35'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. COMPLETE 3D BIOLOGICAL GRAPH: 5 PRRs + 2-SIGNAL NLRP3 + 6 CELLS
+     * ============================================================================
+     * Macrophage Plasma Membrane Shell Radius = 14.0 (centered at 0, 0, 0)
+     * Plasma-membrane receptors are positioned prominently on the outer rim
+     * (distance ~13.8–14.1 from origin) so students can zoom directly onto them!
+     */
+    const PATHWAY_DATA = {
+      nodes: [
+        // =========================================================================
+        // PRR 1: TLR4 (LPS — Gram-Negative Bacteria, Amber #f59e0b)
+        // =========================================================================
+        {
+          id: 'lps',
+          name: 'LPS (Lipopolysaccharide)',
+          shortLabel: 'LPS (PAMP)',
+          pathway: 'tlr4',
+          cellType: 'Extracellular Gram-Negative PAMP',
+          compartment: 'Extracellular Space (Left Rim)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [-15.4, 2.8, 3.0],
+          radius: 0.65,
+          ptm: 'LBP Extraction & Monomeric Lipid A Transfer',
+          mechanism: 'Outer membrane glycolipid of Gram-negative bacteria extracted by LBP and transferred via CD14 into the hydrophobic pocket of MD-2.',
+          crosstalkRole: 'Triggers both surface MyD88 signaling (TNF-α, IL-6, CXCL8, IL-12, Signal 1 NLRP3 priming) and endosomal TRIF signaling (IFN-β).'
+        },
+        {
+          id: 'tlr4_surf',
+          name: 'TLR4 / MD-2 Receptor Complex',
+          shortLabel: 'TLR4 / MD-2',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-13.4, 2.5, 2.6],
+          radius: 0.78,
+          ptm: 'M-Shaped Symmetrical Homodimerization',
+          mechanism: 'Lipid A binding induces M-shaped TLR4/MD-2 dimerization across the plasma membrane, juxtaposing intracellular TIR domains to recruit TIRAP and MyD88.',
+          crosstalkRole: 'Initiates rapid inflammatory transcription and supplies Signal 1 NF-κB priming for the NLRP3 inflammasome.'
+        },
+        {
+          id: 'myd88',
+          name: 'Myddosome (MyD88 / IRAK4)',
+          shortLabel: 'MyD88 / IRAK4',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Sub-Membrane Cytosol',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [-10.5, 1.5, 2.1],
+          radius: 0.66,
+          ptm: 'Helical Death-Domain Tower & IRAK4 Autophospho',
+          mechanism: 'TIRAP bridges TLR4 TIR domains to MyD88, nucleating a helical MyD88–IRAK4–IRAK1/2 signaling tower.',
+          crosstalkRole: 'Essential hub for TLR4-driven TNF-α, IL-12, and NLRP3 Signal 1 priming; MyD88 loss spares endosomal TRIF-mediated IFN-β.'
+        },
+        {
+          id: 'traf6',
+          name: 'TRAF6 E3 Ubiquitin Ligase',
+          shortLabel: 'TRAF6',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [-7.8, 0.4, 1.6],
+          radius: 0.62,
+          ptm: 'K63-Linked Polyubiquitin Chain Synthesis',
+          mechanism: 'IRAK1 activates TRAF6, which synthesizes non-degradative K63-linked polyubiquitin scaffolds that recruit the TAB2/3–TAK1 kinase complex.',
+          crosstalkRole: 'Bridges Myddosome activation to both IKK and MAPK cascades.'
+        },
+        {
+          id: 'tak1',
+          name: 'TAK1 Kinase Complex',
+          shortLabel: 'TAK1',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [-5.4, -0.6, 1.2],
+          radius: 0.62,
+          ptm: 'Thr184/187 Activation Loop Phosphorylation',
+          mechanism: 'K63-ubiquitin binding induces TAK1 autophosphorylation, enabling TAK1 to phosphorylate both IKKβ and MKK3/6/4/7.',
+          crosstalkRole: 'Bifurcation point splitting TLR4 signals into NF-κB and AP-1 transcriptional arms.'
+        },
+        {
+          id: 'mkk_ap1',
+          name: 'MKK / p38 / JNK → AP-1',
+          shortLabel: 'MAPK / AP-1',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol → Nucleus',
+          shape: 'tf',
+          keyNode: false,
+          pos: [-5.2, -3.4, 2.0],
+          radius: 0.6,
+          ptm: 'c-Fos / c-Jun Phosphorylation & Heterodimerization',
+          mechanism: 'TAK1 activates p38 and JNK MAPKs, phosphorylating c-Jun and ATF2 to assemble AP-1 transcription factors.',
+          crosstalkRole: 'Cooperates with NF-κB on TNF, IL6, and IL12B promoters.'
+        },
+        {
+          id: 'cd14',
+          name: 'CD14 (Endocytosis Switch)',
+          shortLabel: 'CD14 (Membrane)',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim (GPI-Anchored)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-11.5, 6.4, 4.8],
+          radius: 0.72,
+          ptm: 'Syk / PLCγ2-Driven Clathrin/Dynamin Endocytosis',
+          mechanism: 'Chaperones LPS to TLR4/MD-2 and triggers Syk/PLCγ2-mediated internalization of the receptor complex into the Early Endosome.',
+          crosstalkRole: 'Spatial switch: required for endosomal TRIF signaling and IFN-β production.'
+        },
+        {
+          id: 'endo_tlr4',
+          name: 'Endosomal TLR4 / MD-2',
+          shortLabel: 'Endo TLR4',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Early Endosome',
+          shape: 'receptor',
+          keyNode: true,
+          pos: [-6.8, 6.4, 4.6],
+          radius: 0.66,
+          ptm: 'Endosomal PIP2 Loss & Adaptor Switch to TRAM',
+          mechanism: 'Loss of plasma membrane PIP2 in the early endosome releases TIRAP/MyD88, allowing TLR4 TIR domains to bind TRAM and TRIF.',
+          crosstalkRole: 'Enables TLR4 to activate the TBK1–IRF3 Type I Interferon axis from an intracellular organelle.'
+        },
+        {
+          id: 'tram_trif',
+          name: 'TRAM / TRIF Adaptors',
+          shortLabel: 'TRAM / TRIF',
+          pathway: 'tlr4',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Early Endosome (Cytosolic Face)',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [-5.2, 4.8, 4.0],
+          radius: 0.6,
+          ptm: 'N-Myristoylated TRAM Anchoring & TRIF Oligomerization',
+          mechanism: 'TRAM recruits TRIF (TICAM-1), which engages TRAF3 to activate TBK1/IKKε.',
+          crosstalkRole: 'Converges with cytosolic RIG-I/MAVS at TRAF3 and with cGAS-STING at TBK1/IKKε.'
+        },
+
+        // =========================================================================
+        // PRR 2: DECTIN-1 (β-Glucan — Fungi, Emerald #10b981)
+        // =========================================================================
+        {
+          id: 'beta_glucan',
+          name: 'Fungal β-1,3-Glucan',
+          shortLabel: 'β-Glucan (Fungi)',
+          pathway: 'dectin1',
+          cellType: 'Extracellular Fungal Cell Wall PAMP',
+          compartment: 'Extracellular Space (Front-Left Rim)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [-11.5, -3.5, 9.6],
+          radius: 0.65,
+          ptm: 'Particulate Fungal Cell Wall Phagocytic Synapse',
+          mechanism: 'Exposed β-1,3-glucan polymers on Candida albicans or Aspergillus fumigatus cell walls cluster Dectin-1 receptors and exclude inhibitory phosphatases (CD45/CD148).',
+          crosstalkRole: 'Primary antifungal C-type lectin trigger driving Th17-polarizing cytokines (IL-23, IL-6) and NLRP3 Signal 1 priming.'
+        },
+        {
+          id: 'dectin1',
+          name: 'Dectin-1 (CLEC7A)',
+          shortLabel: 'Dectin-1',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-9.9, -3.0, 8.6],
+          radius: 0.78,
+          ptm: 'HemITAM Tyr15 Phosphorylation by Src Kinases',
+          mechanism: 'Clustering of Dectin-1 on the plasma membrane triggers Src-family kinase phosphorylation of its cytoplasmic hemITAM motif, creating a tandem docking site for Syk SH2 domains.',
+          crosstalkRole: 'Initiates MyD88-independent antifungal signaling, phagocytosis, and NLRP3 transcriptional priming.'
+        },
+        {
+          id: 'syk',
+          name: 'Syk Tyrosine Kinase',
+          shortLabel: 'Syk',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Sub-Membrane Cytosol',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [-7.5, -2.5, 6.8],
+          radius: 0.66,
+          ptm: 'Tandem SH2 HemITAM Bridging & Tyr525/526 Autophospho',
+          mechanism: 'Syk bridges two phosphorylated Dectin-1 hemITAMs, unlocking its kinase domain to phosphorylate PLCγ2 and PKCδ.',
+          crosstalkRole: 'Splits Dectin-1 signaling into PKCδ–CARD9 (NF-κB) and Ca²⁺–Calcineurin (NFAT).'
+        },
+        {
+          id: 'pkcd',
+          name: 'PKCδ (Protein Kinase C-delta)',
+          shortLabel: 'PKCδ',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [-5.5, -2.1, 5.2],
+          radius: 0.58,
+          ptm: 'CARD9 Thr231 Phosphorylation',
+          mechanism: 'Activated downstream of Syk/PLCγ2, PKCδ directly phosphorylates CARD9 on Thr231 to relieve autoinhibition.',
+          crosstalkRole: 'Essential molecular bridge between Syk tyrosine kinase and the CARD9 signalosome.'
+        },
+        {
+          id: 'card9_cbm',
+          name: 'CARD9–BCL10–MALT1 (CBM Complex)',
+          shortLabel: 'CARD9–BCL10–MALT1',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [-3.8, -1.8, 3.6],
+          radius: 0.68,
+          ptm: 'Filamentous BCL10 Polymerization & MALT1 Scaffolding',
+          mechanism: 'Phosphorylated CARD9 nucleates BCL10 filaments and MALT1 paracaspase, recruiting TRAF6 and IKK to activate canonical NF-κB.',
+          crosstalkRole: 'Human CARD9 deficiency causes severe mucocutaneous and invasive fungal infections due to loss of Th17 immunity.'
+        },
+        {
+          id: 'nfat',
+          name: 'NFAT (Calcineurin-Activated)',
+          shortLabel: 'NFAT',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol → Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [-3.8, -4.8, 3.4],
+          radius: 0.62,
+          ptm: 'Ca²⁺ / Calcineurin Dephosphorylation & Nuclear Import',
+          mechanism: 'Syk-driven PLCγ2 generates IP3 and Ca²⁺ flux, activating calcineurin to dephosphorylate NFAT for nuclear translocation.',
+          crosstalkRole: 'Synergizes with NF-κB to strongly induce IL-23A and TNF-α during fungal recognition.'
+        },
+
+        // =========================================================================
+        // PRR 3: NLRP3 INFLAMMASOME (Full 2-Signal Cascade, Rose/Coral #f43f5e)
+        // =========================================================================
+        {
+          id: 'gene_nlrp3_prime',
+          name: 'Signal 1: NLRP3 / pro-IL-1β / pro-IL-18 mRNA',
+          shortLabel: 'Signal 1: pro-IL-1β / NLRP3',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Nucleus → Cytosolic Ribosomes',
+          shape: 'promoter',
+          keyNode: true,
+          pos: [2.2, -5.6, 2.6],
+          radius: 0.68,
+          ptm: 'NF-κB-Driven Transcription & De Novo Translation (31 kDa pro-IL-1β)',
+          mechanism: 'Resting macrophages express limiting NLRP3 and zero pro-IL-1β. Nuclear NF-κB (from TLR4 or Dectin-1) sends transcriptional mRNA pulses outward to synthesize cytosolic NLRP3 sensor, pro-IL-1β (31 kDa), and pro-IL-18 (24 kDa).',
+          crosstalkRole: 'Mandatory Signal 1 transcriptional priming checkpoint before Signal 2 can trigger inflammasome assembly.'
+        },
+        {
+          id: 'cytosolic_pro_il1',
+          name: 'Cytosolic NLRP3 Sensor & pro-IL-1β/18 Pool',
+          shortLabel: 'NLRP3 + pro-IL-1β Pool',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Primed Substrate Pool)',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [4.6, -4.6, 3.6],
+          radius: 0.66,
+          ptm: 'Primed Autoinhibited NLRP3 Cage & Leaderless Pro-Cytokines',
+          mechanism: 'Newly translated NLRP3 rests in an ADP-bound autoinhibited double-ring cage alongside leaderless cytosolic pro-IL-1β and pro-IL-18 awaiting Signal 2 activation.',
+          crosstalkRole: 'Physical substrate and sensor reservoir bridged by Signal 1 priming and Signal 2 activation.'
+        },
+        {
+          id: 'atp_damp',
+          name: 'Extracellular ATP / Nigericin / Crystals (Signal 2)',
+          shortLabel: 'ATP / DAMP (Signal 2)',
+          pathway: 'nlrp3',
+          cellType: 'Tissue Damage DAMP / Pore-Forming Toxin',
+          compartment: 'Extracellular Space (Front-Right Rim)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [13.2, -4.2, 6.8],
+          radius: 0.66,
+          ptm: 'Purinergic Danger Signal / Membrane Perturbation',
+          mechanism: 'Extracellular ATP released from necrotic tissue or bacterial pore-forming toxins acts as Signal 2, opening plasma-membrane ion channels.',
+          crosstalkRole: 'Provides the acute danger trigger that licenses primed NLRP3 to oligomerize.'
+        },
+        {
+          id: 'p2x7_kefflux',
+          name: 'P2X7 Channel & K⁺ Efflux (Signal 2)',
+          shortLabel: 'P2X7 / K⁺ Efflux',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [11.6, -3.6, 6.2],
+          radius: 0.78,
+          ptm: 'P2X7 Cation Channel Opening & Rapid Cytosolic [K⁺] Drop',
+          mechanism: 'ATP gates trimeric P2X7 channels on the plasma membrane, driving massive potassium (K⁺) efflux out of the cell—the universal conformational trigger for NLRP3 activation.',
+          crosstalkRole: 'Animated K⁺ ions visibly exit the plasma membrane while intracellular [K⁺] depletion unlocks NLRP3.'
+        },
+        {
+          id: 'mt_ros',
+          name: 'Mitochondrial mtROS & Cardiolipin',
+          shortLabel: 'mtROS / Cardiolipin',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Mitochondrion Outer Membrane',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [8.8, -2.5, 5.6],
+          radius: 0.62,
+          ptm: 'Mitochondrial Stress & Externalized Cardiolipin',
+          mechanism: 'Stressed mitochondria release mtROS and oxidized mtDNA and externalize cardiolipin onto the outer mitochondrial membrane to scaffold NLRP3.',
+          crosstalkRole: 'Synergizes with K⁺ efflux to license NEK7–NLRP3 inflammasome assembly.'
+        },
+        {
+          id: 'nlrp3_speck',
+          name: 'NLRP3–NEK7–ASC Inflammasome Speck',
+          shortLabel: 'NLRP3–NEK7–ASC Speck',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Perinuclear Wheel Complex)',
+          shape: 'asc_speck',
+          keyNode: true,
+          pos: [7.2, -4.4, 3.8],
+          radius: 0.88,
+          ptm: 'NEK7 LRR Bridging & Prion-Like ASC PYD/CARD Wheel Assembly',
+          mechanism: 'Requires BOTH Signal 1 (primed NLRP3 + pro-IL-1β) AND Signal 2 (K⁺ efflux / mtROS). NEK7 bridges adjacent NLRP3 LRR domains into a rotating wheel complex that nucleates prion-like ASC filaments.',
+          crosstalkRole: 'Master proteolytic hub that recruits and auto-activates pro-Caspase-1.'
+        },
+        {
+          id: 'caspase1',
+          name: 'Active Caspase-1 (p20 / p10 Tetramer)',
+          shortLabel: 'Active Caspase-1',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [9.8, -5.0, 2.6],
+          radius: 0.72,
+          ptm: 'Proximity-Induced Autocatalytic Cleavage at Asp297/316',
+          mechanism: 'Clustering on ASC CARD filaments induces pro-Caspase-1 self-cleavage into active p20/p10 heterotetramers that execute two parallel cleavages: (1) maturing pro-IL-1β/pro-IL-18 and (2) cleaving Gasdermin-D.',
+          crosstalkRole: 'Dual-action inflammatory protease driving both cytokine bioactivation and pyroptotic pore formation.'
+        },
+        {
+          id: 'gsdmd_pore',
+          name: 'N-Gasdermin-D (GSDMD-N) Pyroptotic Pore',
+          shortLabel: 'N-GSDMD Pore (Membrane)',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Plasma Membrane Rim (Pyroptotic Conduit)',
+          shape: 'gsdmd_pore',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [12.4, -5.6, 1.4],
+          radius: 0.82,
+          ptm: 'Caspase-1 Cleavage at Asp275 & 27-Subunit β-Barrel Pore',
+          mechanism: 'Caspase-1 cleaves off the autoinhibitory C-terminal domain of Gasdermin-D; liberated N-terminal GSDMD-N fragments insert into plasma-membrane phosphoinositides to assemble a glowing 18-nm transmembrane conduit.',
+          crosstalkRole: 'Essential secretory exit channel for leaderless mature IL-1β and IL-18; GSDMD-/- traps cleaved cytokines inside the cell!'
+        },
+        {
+          id: 'sec_il1b_18',
+          name: 'Mature Secreted IL-1β & IL-18',
+          shortLabel: 'Mature IL-1β / IL-18',
+          pathway: 'nlrp3',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Extracellular Exit at GSDMD Pore',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [14.4, -6.4, 0.4],
+          radius: 0.78,
+          ptm: '17 kDa Mature IL-1β & 18 kDa Mature IL-18 Release',
+          mechanism: 'Bioactive IL-1β and IL-18 stream directly through open N-GSDMD membrane pores into the tissue microenvironment.',
+          crosstalkRole: 'Drives Endothelial ICAM-1/VCAM-1 (IL-1R1), boosts NK cell IFN-γ feedback (IL-18R), and polarizes CD4+ Th17 cells (IL-1R1).'
+        },
+
+        // =========================================================================
+        // PRR 4: cGAS–STING (Cytosolic dsDNA, Cyan #06b6d4)
+        // =========================================================================
+        {
+          id: 'cytosolic_dsdna',
+          name: 'Cytosolic dsDNA (Viral / Bacterial)',
+          shortLabel: 'Cytosolic dsDNA',
+          pathway: 'cgas',
+          cellType: 'Intracellular Pathogen PAMP / Self-DNA',
+          compartment: 'Cytosol (Upper-Right)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [10.4, 5.8, 1.5],
+          radius: 0.62,
+          ptm: 'Sequence-Independent B-Form DNA Backbone Recognition',
+          mechanism: 'Double-stranded DNA from DNA viruses (HSV-1, Vaccinia), intracellular bacteria, or ruptured mitochondria enters the macrophage cytosol.',
+          crosstalkRole: 'Initiates potent Type I Interferon antiviral and antibacterial host defense.'
+        },
+        {
+          id: 'cgas',
+          name: 'cGAS (Cyclic GMP-AMP Synthase)',
+          shortLabel: 'cGAS',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [8.4, 6.2, 0.2],
+          radius: 0.66,
+          ptm: '2:2 DNA-Induced Liquid-Phase Condensation & Catalysis',
+          mechanism: 'dsDNA binding rearranges the cGAS catalytic pocket and drives liquid-liquid phase separation, synthesizing the second messenger 2\'3\'-cGAMP from ATP and GTP.',
+          crosstalkRole: 'Converts physical DNA detection into a diffusible cyclic dinucleotide second messenger.'
+        },
+        {
+          id: 'cgamp',
+          name: '2\'3\'-cGAMP (Second Messenger)',
+          shortLabel: '2\'3\'-cGAMP',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol → ER',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [6.8, 6.6, -1.8],
+          radius: 0.56,
+          ptm: 'Non-Canonical 2\'-5\' / 3\'-5\' Cyclic Dinucleotide',
+          mechanism: 'Diffuses rapidly across the cytosol to bind the C-terminal ligand-binding domain of ER-resident STING dimers.',
+          crosstalkRole: 'High-affinity endogenous ligand that triggers STING conformational rotation.'
+        },
+        {
+          id: 'er_sting',
+          name: 'ER-Resident STING Dimer',
+          shortLabel: 'ER STING',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Endoplasmic Reticulum (ER)',
+          shape: 'receptor',
+          keyNode: true,
+          pos: [5.8, 6.8, -4.0],
+          radius: 0.66,
+          ptm: '180° Ligand-Binding Domain Rotation & COPII Exit',
+          mechanism: '2\'3\'-cGAMP binding closes the STING lid and rotates its cytosolic domain 180°, releasing ER retention anchors and packaging STING into COPII vesicles.',
+          crosstalkRole: 'Classic Cell Biology example of organelle trafficking required for immune signal transduction.'
+        },
+        {
+          id: 'golgi_sting',
+          name: 'Golgi STING Oligomer',
+          shortLabel: 'Golgi STING',
+          pathway: 'cgas',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Golgi Apparatus',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [4.2, 5.4, -4.6],
+          radius: 0.66,
+          ptm: 'Cys88/91 Palmitoylation & Side-by-Side Polymerization',
+          mechanism: 'At the Golgi, palmitoylation at Cys88/91 enables STING dimers to polymerize laterally, exposing C-terminal pLxIS motifs that recruit TBK1 and IRF3.',
+          crosstalkRole: 'Converges directly on TBK1/IKKε to drive IFN-β secretion.'
+        },
+
+        // =========================================================================
+        // PRR 5: RIG-I / MAVS (Viral dsRNA, Violet #a855f7)
+        // =========================================================================
+        {
+          id: 'viral_dsrna',
+          name: '5\'-Triphosphate Viral dsRNA',
+          shortLabel: 'Viral 5\'-ppp dsRNA',
+          pathway: 'rigi',
+          cellType: 'Intracellular RNA Virus PAMP',
+          compartment: 'Cytosol (Right-Front)',
+          shape: 'ligand',
+          keyNode: true,
+          pos: [11.6, 1.4, 6.4],
+          radius: 0.62,
+          ptm: 'Uncapped 5\'-Triphosphate / Diphosphate Blunt RNA Duplex',
+          mechanism: 'Viral replication intermediates (Influenza, SARS-CoV-2, Sendai virus) bearing uncapped 5\'-triphosphate ends are recognized as non-self in the cytosol.',
+          crosstalkRole: 'Triggers rapid mitochondrial antiviral interferon signaling.'
+        },
+        {
+          id: 'rigi',
+          name: 'RIG-I Helicase Sensor',
+          shortLabel: 'RIG-I',
+          pathway: 'rigi',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'receptor',
+          keyNode: true,
+          pos: [9.6, 0.4, 5.8],
+          radius: 0.66,
+          ptm: 'ATP-Driven CARD Release & TRIM25 K63-Ubiquitination',
+          mechanism: 'dsRNA binding induces ATP hydrolysis and releases RIG-I\'s tandem N-terminal CARD domains, which are stabilized by K63-linked polyubiquitin chains.',
+          crosstalkRole: 'Tetrameric RIG-I CARDs template prion-like polymerization of mitochondrial MAVS.'
+        },
+        {
+          id: 'mito_mavs',
+          name: 'Mitochondrial MAVS Polymer',
+          shortLabel: 'Mito MAVS',
+          pathway: 'rigi',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Mitochondrion Outer Membrane',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [7.2, -0.8, 5.0],
+          radius: 0.68,
+          ptm: 'Prion-Like CARD Filament Assembly on Outer Membrane',
+          mechanism: 'Anchored to the outer mitochondrial membrane, MAVS polymerizes into protease-resistant prion-like filaments upon engaging RIG-I CARDs.',
+          crosstalkRole: 'Recruits TRAF3 and TRAF6 to activate TBK1–IRF3 antiviral immunity.'
+        },
+
+        // =========================================================================
+        // SHARED MACROPHAGE CONVERGENCE HUBS, NUCLEAR GENES & SECRETED CYTOKINES
+        // =========================================================================
+        {
+          id: 'traf3',
+          name: 'TRAF3 (Shared Interferon Adaptor)',
+          shortLabel: 'TRAF3 (Shared)',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'adaptor',
+          keyNode: false,
+          pos: [1.4, 2.2, 2.2],
+          radius: 0.64,
+          ptm: 'K63-Linked Autoubiquitination Scaffold',
+          mechanism: 'Shared E3 ubiquitin ligase recruited by both endosomal TRAM/TRIF (TLR4) and mitochondrial MAVS (RIG-I) to dock TBK1.',
+          crosstalkRole: 'Convergence node integrating endosomal bacterial and mitochondrial viral interferon pathways.'
+        },
+        {
+          id: 'tbk1',
+          name: 'TBK1 / IKKε Kinase Hub',
+          shortLabel: 'TBK1 / IKKε',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [1.2, 0.2, 0.4],
+          radius: 0.72,
+          ptm: 'TBK1 Ser172 Autophosphorylation & IRF3 pLxIS Licensing',
+          mechanism: 'Master interferon kinase complex activated downstream of TLR4-TRIF, cGAS-STING, and RIG-I-MAVS.',
+          crosstalkRole: 'Central bottleneck for all three Type I Interferon PRR pathways.'
+        },
+        {
+          id: 'mf_ikk',
+          name: 'IKK Complex (IKKα/β/NEMO)',
+          shortLabel: 'IKKα/β/NEMO',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [-2.4, -2.4, 0.8],
+          radius: 0.7,
+          ptm: 'IKKβ Ser177/181 Phospho → IκBα K48-Ub Degradation',
+          mechanism: 'Shared canonical IKK complex activated by both TLR4 (TAK1) and Dectin-1 (CARD9-BCL10-MALT1).',
+          crosstalkRole: 'Integrates bacterial and fungal recognition to release NF-κB into the nucleus.'
+        },
+        {
+          id: 'mf_nfkb',
+          name: 'NF-κB (p65 / p50) — Shared Master TF',
+          shortLabel: 'NF-κB (p65/p50)',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [-1.6, -5.0, 0.6],
+          radius: 0.72,
+          ptm: 'Nuclear Import & RelA Ser536 Phosphorylation',
+          mechanism: 'Translocates into the macrophage nucleus to drive inflammatory cytokines AND transcribe Signal 1 NLRP3 / pro-IL-1β / pro-IL-18.',
+          crosstalkRole: 'Essential Signal 1 transcriptional primer for the NLRP3 inflammasome.'
+        },
+        {
+          id: 'mf_irf3',
+          name: 'IRF3 Dimer — Shared Interferon TF',
+          shortLabel: 'IRF3 (Dimer)',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [1.6, -4.8, -0.4],
+          radius: 0.7,
+          ptm: 'Ser386/396 Phosphorylation & Homodimerization',
+          mechanism: 'TBK1-phosphorylated IRF3 dimerizes and enters the nucleus to assemble the IFNB1 enhanceosome.',
+          crosstalkRole: 'Shared nuclear effector of TLR4-TRIF, cGAS-STING, and RIG-I-MAVS.'
+        },
+        {
+          id: 'gene_tnf_il6',
+          name: 'TNF / IL6 / CXCL8 Gene Loci',
+          shortLabel: 'TNF / IL6 / CXCL8',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Chromatin)',
+          shape: 'promoter',
+          keyNode: false,
+          pos: [-2.6, -6.8, 1.2],
+          radius: 0.62,
+          ptm: 'H3K27ac Enhancer Activation & Pol II Transcription',
+          mechanism: 'Co-occupied by NF-κB, AP-1, and NFAT to transcribe acute inflammatory cytokines and neutrophil chemokines.',
+          crosstalkRole: 'Drives TNF-α, IL-6, and CXCL8 secretion.'
+        },
+        {
+          id: 'gene_il12_23',
+          name: 'IL12B / IL23A Gene Loci',
+          shortLabel: 'IL12B / IL23A',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Chromatin)',
+          shape: 'promoter',
+          keyNode: false,
+          pos: [-0.4, -7.2, -1.2],
+          radius: 0.62,
+          ptm: 'p40 Subunit Pairing with p35 (IL-12) or p19 (IL-23)',
+          mechanism: 'NF-κB and AP-1 induce IL-12p70 (Th1/NK driver), whereas Dectin-1 NFAT + NF-κB strongly bias IL-23p19/p40 (Th17 driver).',
+          crosstalkRole: 'Instructs NK cells and naive CD4+ T cells on the class of pathogen encountered.'
+        },
+        {
+          id: 'gene_ifnb',
+          name: 'IFNB1 Gene Locus',
+          shortLabel: 'IFNB1 Gene',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Chromatin)',
+          shape: 'promoter',
+          keyNode: false,
+          pos: [2.4, -6.2, -1.2],
+          radius: 0.62,
+          ptm: 'IFNB1 Enhanceosome & CBP/p300 Recruitment',
+          mechanism: 'Nuclear IRF3 dimers drive rapid transcription and translation of IFN-β.',
+          crosstalkRole: 'Produces secreted Type I Interferon to shield bystander epithelial cells.'
+        },
+
+        // --- MACROPHAGE SECRETED CYTOKINES (AT PLASMA MEMBRANE RIM) ---
+        {
+          id: 'sec_tnf',
+          name: 'Secreted TNF-α (Soluble Trimer)',
+          shortLabel: 'Secreted TNF-α',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Membrane Rim (Front-Left)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [-12.0, -2.5, 6.6],
+          radius: 0.72,
+          ptm: 'TACE (ADAM17) Metalloprotease Shedding',
+          mechanism: 'Cleaved from membrane pro-TNF-α by ADAM17 to diffuse across the extracellular matrix.',
+          crosstalkRole: 'Activates Vascular Endothelial ICAM-1/VCAM-1 and primes Neutrophil respiratory burst.'
+        },
+        {
+          id: 'sec_cxcl8',
+          name: 'Secreted CXCL8 (IL-8 Chemokine)',
+          shortLabel: 'Secreted CXCL8 (IL-8)',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Membrane Rim (Lower-Front-Left)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [-10.4, -6.8, 7.6],
+          radius: 0.68,
+          ptm: 'Heparan Sulfate Glycosaminoglycan Gradient Formation',
+          mechanism: 'Secreted ELR+ CXC chemokine that forms an immobilized haptotactic gradient on endothelial surfaces.',
+          crosstalkRole: 'Binds Neutrophil CXCR1/2 to trigger chemotaxis, LFA-1 integrin activation, and NETosis.'
+        },
+        {
+          id: 'sec_ifnb',
+          name: 'Secreted IFN-β (Type I Interferon)',
+          shortLabel: 'Secreted IFN-β',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Membrane Rim (Front-Right)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [12.4, -1.6, 5.2],
+          radius: 0.72,
+          ptm: 'ER–Golgi Classical Exocytosis',
+          mechanism: 'Exported from the macrophage following TLR4-TRIF, cGAS-STING, or RIG-I-MAVS activation.',
+          crosstalkRole: 'Engages IFNAR1/2 on Bystander Epithelial Cells to induce antiviral ISGs.'
+        },
+        {
+          id: 'sec_il12',
+          name: 'Secreted IL-12 (p35/p40 Heterodimer)',
+          shortLabel: 'Secreted IL-12',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Membrane Rim (Back-Center)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [0.0, 6.4, -12.4],
+          radius: 0.72,
+          ptm: 'Disulfide-Linked p35/p40 Heterodimer Secretion',
+          mechanism: 'Bioactive IL-12p70 exported toward lymphoid effectors in the tissue microenvironment.',
+          crosstalkRole: 'Drives NK cell IFN-γ production (which feeds back to the macrophage!) and polarizes Naive CD4+ T cells toward Th1.'
+        },
+        {
+          id: 'sec_il23_il6',
+          name: 'Secreted IL-23 & IL-6',
+          shortLabel: 'Secreted IL-23 / IL-6',
+          pathway: 'shared',
+          cellType: 'Macrophage → Extracellular Space',
+          compartment: 'Secretory Membrane Rim (Back-Right)',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [9.8, 6.0, -8.4],
+          radius: 0.7,
+          ptm: 'Dectin-1 / NF-κB Co-Regulated Cytokine Export',
+          mechanism: 'IL-23 (p19/p40) and IL-6 are secreted strongly during fungal Dectin-1 and bacterial TLR4 stimulation.',
+          crosstalkRole: 'Synergizes with IL-1β on Naive CD4+ T cells to activate STAT3 and RORγt for Th17 differentiation.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 1: VASCULAR ENDOTHELIAL CELL (-22.5, -3.8, 8.2)
+        // =========================================================================
+        {
+          id: 'ec_tnfr1',
+          name: 'Endothelial TNFR1 & IL-1R1',
+          shortLabel: 'TNFR1 / IL-1R1',
+          pathway: 'shared',
+          cellType: 'Vascular Endothelial Cell',
+          compartment: 'Basolateral Plasma Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-18.2, -3.4, 7.6],
+          radius: 0.72,
+          ptm: 'TNFR1 Complex I & IL-1R1 Myddosome Assembly',
+          mechanism: 'Detects macrophage-secreted TNF-α and NLRP3-cleaved IL-1β crossing the perivascular space.',
+          crosstalkRole: 'Translates macrophage alarm signals into vascular leukocyte capture.'
+        },
+        {
+          id: 'ec_ikk_nfkb',
+          name: 'Endothelial IKK → NF-κB',
+          shortLabel: 'Endo IKK → NF-κB',
+          pathway: 'shared',
+          cellType: 'Vascular Endothelial Cell',
+          compartment: 'Cytosol → Endothelial Nucleus',
+          shape: 'tf',
+          keyNode: false,
+          pos: [-23.4, -3.6, 8.0],
+          radius: 0.64,
+          ptm: 'IκBα Degradation & ICAM1/VCAM1/SELE Transcription',
+          mechanism: 'Endothelial NF-κB binds κB enhancers upstream of ICAM1, VCAM1, and E-selectin.',
+          crosstalkRole: 'Converts resting endothelium into an adhesive inflammatory blood vessel wall.'
+        },
+        {
+          id: 'ec_icam1',
+          name: 'ICAM-1 / VCAM-1 Adhesion Molecules',
+          shortLabel: 'ICAM-1 / VCAM-1',
+          pathway: 'shared',
+          cellType: 'Vascular Endothelial Cell',
+          compartment: 'Luminal Apical Surface',
+          shape: 'effector',
+          keyNode: true,
+          pos: [-24.5, -6.2, 9.6],
+          radius: 0.76,
+          ptm: 'Apical Ig-Superfamily Integrin Ligand Presentation',
+          mechanism: 'ICAM-1 binds high-affinity Neutrophil LFA-1 (αLβ2) and Mac-1 (αMβ2) integrins, halting rolling neutrophils for diapedesis.',
+          crosstalkRole: 'Direct physical ligand required alongside CXCL8 to arrest circulating neutrophils.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 2: NEUTROPHIL (-20.8, -10.5, 12.8)
+        // =========================================================================
+        {
+          id: 'neut_cxcr',
+          name: 'Neutrophil CXCR1/2 & TNFR',
+          shortLabel: 'CXCR1/2 + TNFR',
+          pathway: 'shared',
+          cellType: 'Neutrophil (PMN)',
+          compartment: 'Plasma Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-17.4, -9.2, 11.4],
+          radius: 0.72,
+          ptm: 'Gi-Coupled GPCR Signaling & TNF-α Priming',
+          mechanism: 'CXCL8 engages CXCR1/2 GPCRs while TNF-α primes granule mobilization and NADPH oxidase assembly.',
+          crosstalkRole: 'Integrates chemokine gradient sensing with cytokine priming.'
+        },
+        {
+          id: 'neut_plcb_pi3k',
+          name: 'PLCβ / Ca²⁺ / PI3K / Rap1',
+          shortLabel: 'PLCβ / PI3K / Rap1',
+          pathway: 'shared',
+          cellType: 'Neutrophil (PMN)',
+          compartment: 'Cytosol',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [-20.8, -10.4, 12.8],
+          radius: 0.62,
+          ptm: 'Inside-Out Talin/Kindlin-3 Integrin Unfolding',
+          mechanism: 'Gβγ activates PLCβ and PI3Kγ, triggering Ca²⁺ flux and Rap1-RIAM-Talin recruitment to open β2 integrins.',
+          crosstalkRole: 'Executes inside-out signaling to switch LFA-1 into its extended high-affinity state.'
+        },
+        {
+          id: 'neut_lfa1_ros',
+          name: 'LFA-1 Arrest, ROS Burst & NETosis',
+          shortLabel: 'LFA-1 / ROS / NETs',
+          pathway: 'shared',
+          cellType: 'Neutrophil (PMN)',
+          compartment: 'Membrane & Extracellular Trap',
+          shape: 'effector',
+          keyNode: true,
+          pos: [-23.2, -11.8, 13.8],
+          radius: 0.78,
+          ptm: 'LFA-1–ICAM-1 Binding, NOX2 O₂⁻ & PAD4 Histone Citrullination',
+          mechanism: 'Activated LFA-1 binds endothelial ICAM-1 for firm arrest; NOX2 generates superoxide burst and PAD4 drives chromatin decondensation into Neutrophil Extracellular Traps (NETs).',
+          crosstalkRole: 'Requires BOTH macrophage CXCL8/TNF-α AND endothelial ICAM-1 upregulation for full recruitment and microbicidal killing.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 3: BYSTANDER EPITHELIAL CELL (23.0, -3.6, 8.0)
+        // =========================================================================
+        {
+          id: 'epi_ifnar',
+          name: 'Epithelial IFNAR1 / IFNAR2',
+          shortLabel: 'IFNAR1 / IFNAR2',
+          pathway: 'shared',
+          cellType: 'Bystander Epithelial Cell',
+          compartment: 'Plasma Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [18.8, -3.0, 7.2],
+          radius: 0.72,
+          ptm: 'IFN-β-Induced Receptor Heterodimerization',
+          mechanism: 'Binds macrophage-secreted IFN-β to juxtapose intracellular JAK1 and TYK2 kinases.',
+          crosstalkRole: 'Alerts uninfected neighboring tissue cells to incoming viral or intracellular bacterial threats.'
+        },
+        {
+          id: 'epi_jak_isgf3',
+          name: 'JAK1 / TYK2 → ISGF3 (STAT1/2/IRF9)',
+          shortLabel: 'JAK1/TYK2 → ISGF3',
+          pathway: 'shared',
+          cellType: 'Bystander Epithelial Cell',
+          compartment: 'Cytosol → Epithelial Nucleus',
+          shape: 'tf',
+          keyNode: false,
+          pos: [23.2, -3.6, 8.0],
+          radius: 0.64,
+          ptm: 'STAT1 Tyr701 / STAT2 Tyr690 Phospho & ISRE Binding',
+          mechanism: 'JAK1 and TYK2 phosphorylate STAT1/STAT2, which bind IRF9 to form ISGF3 and activate ISRE promoters.',
+          crosstalkRole: 'Amplifies one macrophage IFN-β signal into hundreds of protective antiviral genes.'
+        },
+        {
+          id: 'epi_isgs',
+          name: 'Antiviral ISG Shield (MxA, OAS1, PKR)',
+          shortLabel: 'Antiviral ISGs (MxA)',
+          pathway: 'shared',
+          cellType: 'Bystander Epithelial Cell',
+          compartment: 'Cytosolic Antiviral Shield',
+          shape: 'effector',
+          keyNode: true,
+          pos: [25.6, -4.4, 8.8],
+          radius: 0.78,
+          ptm: 'Viral Capsid Trapping, RNase L & eIF2α Translational Arrest',
+          mechanism: 'MxA GTPase oligomeric rings trap viral nucleocapsids, OAS1/RNase L degrades viral RNA, and PKR blocks viral protein synthesis.',
+          crosstalkRole: 'Prevents pathogen spread across the mucosal or tissue barrier.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 4: NK CELL (-18.5, 10.5, -10.8) + BIDIRECTIONAL IFN-γ LOOP
+        // =========================================================================
+        {
+          id: 'nk_receptors',
+          name: 'NK Cell IL-12R & IL-18R',
+          shortLabel: 'NK IL-12R / IL-18R',
+          pathway: 'shared',
+          cellType: 'Natural Killer (NK) Cell',
+          compartment: 'Plasma Membrane',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-15.4, 9.6, -10.2],
+          radius: 0.72,
+          ptm: 'Synergistic IL-12Rβ1/β2 & IL-18Rα/β Up-Regulation',
+          mechanism: 'IL-12 upregulates IL-18R expression while NLRP3-cleaved IL-18 strongly synergizes with IL-12 to drive maximal IFN-γ transcription.',
+          crosstalkRole: 'Integrates macrophage transcriptional IL-12 with inflammasome-cleaved IL-18.'
+        },
+        {
+          id: 'nk_stat4_nfkb',
+          name: 'NK STAT4 & NF-κB Activation',
+          shortLabel: 'NK STAT4 / NF-κB',
+          pathway: 'shared',
+          cellType: 'Natural Killer (NK) Cell',
+          compartment: 'Cytosol → NK Nucleus',
+          shape: 'tf',
+          keyNode: false,
+          pos: [-19.8, 10.6, -11.6],
+          radius: 0.64,
+          ptm: 'TYK2/JAK2 STAT4 Tyr693 Phospho + MyD88 NF-κB Synergy',
+          mechanism: 'Simultaneous STAT4 and NF-κB binding to the IFNG promoter triggers massive, rapid IFN-γ transcription.',
+          crosstalkRole: 'Classic innate lymphoid amplification switch.'
+        },
+        {
+          id: 'nk_ifng_sec',
+          name: 'NK Secreted IFN-γ (Bidirectional Return)',
+          shortLabel: 'NK Secreted IFN-γ',
+          pathway: 'shared',
+          cellType: 'NK Cell → Macrophage Feedback',
+          compartment: 'Secretory Synapse',
+          shape: 'cytokine',
+          keyNode: true,
+          pos: [-16.6, 12.2, -8.2],
+          radius: 0.74,
+          ptm: 'Antiparallel Homodimer Paracrine Feedback',
+          mechanism: 'NK cell secretes Type II Interferon (IFN-γ) back across the interstitial space onto the Macrophage IFN-γ receptor.',
+          crosstalkRole: 'Completes the positive feedback loop that super-charges macrophage M1 microbicidal killing.'
+        },
+        {
+          id: 'mf_ifngr',
+          name: 'Macrophage IFNGR1 / IFNGR2',
+          shortLabel: 'MΦ IFNGR1/2',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ — Feedback Input)',
+          compartment: 'Plasma Membrane Rim (Back-Left)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [-10.4, 8.4, -5.8],
+          radius: 0.76,
+          ptm: 'NK-Derived IFN-γ-Induced JAK1/JAK2 Activation',
+          mechanism: 'Receives returning IFN-γ from activated NK cells across the macrophage plasma membrane, triggering JAK1/JAK2 trans-phosphorylation.',
+          crosstalkRole: 'Closes the Macrophage ↔ NK cell bidirectional amplification loop.'
+        },
+        {
+          id: 'mf_stat1_m1',
+          name: 'STAT1 Homodimer (GAF) → M1 Killing',
+          shortLabel: 'STAT1 → M1 iNOS / Killing',
+          pathway: 'shared',
+          cellType: 'Macrophage (MΦ — Classical Activation)',
+          compartment: 'Nucleus → Phagolysosome',
+          shape: 'effector',
+          keyNode: true,
+          pos: [-6.4, 3.2, -4.4],
+          radius: 0.74,
+          ptm: 'STAT1 Tyr701 Homodimer (GAF) → NOS2 / NOX2 / MHC-II',
+          mechanism: 'Phosphorylated STAT1 homodimers bind GAS elements to induce NOS2 (iNOS nitric oxide), phagosomal NADPH oxidase, and MHC Class II antigen presentation.',
+          crosstalkRole: 'Transforms a PRR-primed macrophage into a fully licensed M1 microbicidal effector.'
+        },
+
+        // =========================================================================
+        // RESPONDER CELL 5: NAIVE CD4+ T CELL (18.8, 10.4, -11.0) — Th1 vs Th17
+        // =========================================================================
+        {
+          id: 'tc_il12r',
+          name: 'T Cell IL-12R (β1 / β2)',
+          shortLabel: 'T Cell IL-12R',
+          pathway: 'shared',
+          cellType: 'Naive CD4⁺ T Cell',
+          compartment: 'Plasma Membrane (Left Side)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: false,
+          pos: [15.4, 9.8, -10.8],
+          radius: 0.66,
+          ptm: 'IL-12p70 Binding & JAK2/TYK2 Activation',
+          mechanism: 'Senses macrophage-secreted IL-12 during antigen presentation.',
+          crosstalkRole: 'Directs lineage commitment toward Type 1 helper T cells (Th1).'
+        },
+        {
+          id: 'tc_th1',
+          name: 'STAT4 / T-bet → Th1 (IFN-γ)',
+          shortLabel: 'Th1 (T-bet / IFN-γ)',
+          pathway: 'shared',
+          cellType: 'Naive CD4⁺ T Cell',
+          compartment: 'T Cell Nucleus & Effector',
+          shape: 'effector',
+          keyNode: true,
+          pos: [18.5, 11.8, -11.6],
+          radius: 0.74,
+          ptm: 'STAT4 → TBX21 (T-bet) Master Regulator Induction',
+          mechanism: 'STAT4 induces T-bet, remodeling the IFNG locus and silencing alternative helper fates to generate IFN-γ-producing Th1 cells.',
+          crosstalkRole: 'Essential for defense against intracellular bacteria and viruses.'
+        },
+        {
+          id: 'tc_il23r_1r',
+          name: 'T Cell IL-23R / IL-6R / IL-1R1',
+          shortLabel: 'IL-23R / IL-6R / IL-1R1',
+          pathway: 'shared',
+          cellType: 'Naive CD4⁺ T Cell',
+          compartment: 'Plasma Membrane (Right Side)',
+          shape: 'receptor',
+          membraneAnchor: true,
+          keyNode: true,
+          pos: [16.8, 8.6, -9.8],
+          radius: 0.68,
+          ptm: 'gp130/IL-23R JAK2/STAT3 + IL-1R1 MyD88 Co-Signaling',
+          mechanism: 'Integrates Dectin-1/TLR4-induced IL-23 & IL-6 with NLRP3 inflammasome-cleaved IL-1β.',
+          crosstalkRole: 'Demonstrates how fungal/bacterial PRRs and NLRP3 cooperate to instruct adaptive Th17 immunity.'
+        },
+        {
+          id: 'tc_th17',
+          name: 'STAT3 / RORγt → Th17 (IL-17A / IL-22)',
+          shortLabel: 'Th17 (RORγt / IL-17A)',
+          pathway: 'shared',
+          cellType: 'Naive CD4⁺ T Cell',
+          compartment: 'T Cell Nucleus & Effector',
+          shape: 'effector',
+          keyNode: true,
+          pos: [21.6, 10.2, -11.2],
+          radius: 0.74,
+          ptm: 'STAT3 Tyr705 Phospho → RORC (RORγt) Transcription',
+          mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A, IL-17F, and IL-22 secretion for mucosal neutrophil recruitment and barrier repair.',
+          crosstalkRole: 'Requires BOTH IL-23/IL-6 AND inflammasome IL-1β for stable Th17 polarization.'
+        }
+      ],
+      edges: [
+        // --- PRR 1: TLR4 (Amber) ---
+        { id: 'e_tlr4_1', source: 'lps', target: 'tlr4_surf', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_2', source: 'tlr4_surf', target: 'myd88', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_3', source: 'myd88', target: 'traf6', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_4', source: 'traf6', target: 'tak1', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_5', source: 'tak1', target: 'mf_ikk', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_6', source: 'tak1', target: 'mkk_ap1', pathway: 'tlr4', type: 'translocate' },
+        { id: 'e_tlr4_7', source: 'lps', target: 'cd14', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_8', source: 'cd14', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
+        { id: 'e_tlr4_9', source: 'tlr4_surf', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
+        { id: 'e_tlr4_10', source: 'endo_tlr4', target: 'tram_trif', pathway: 'tlr4', type: 'activate' },
+        { id: 'e_tlr4_11', source: 'tram_trif', target: 'traf3', pathway: 'tlr4', type: 'activate' },
+
+        // --- PRR 2: DECTIN-1 (Emerald) ---
+        { id: 'e_dec_1', source: 'beta_glucan', target: 'dectin1', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_2', source: 'dectin1', target: 'syk', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_3', source: 'syk', target: 'pkcd', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_4', source: 'pkcd', target: 'card9_cbm', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_5', source: 'card9_cbm', target: 'mf_ikk', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_6', source: 'syk', target: 'nfat', pathway: 'dectin1', type: 'translocate' },
+
+        // --- PRR 3: NLRP3 INFLAMMASOME (Rose — Full 2-Signal Cascade) ---
+        // Signal 1: Nuclear NF-κB -> mRNA priming -> Cytosolic NLRP3 + pro-IL-1β/18 pool
+        { id: 'e_nlr_1', source: 'mf_nfkb', target: 'gene_nlrp3_prime', pathway: 'nlrp3', type: 'activate' },
+        { id: 'e_nlr_2', source: 'gene_nlrp3_prime', target: 'cytosolic_pro_il1', pathway: 'nlrp3', type: 'translocate' },
+        { id: 'e_nlr_2b', source: 'cytosolic_pro_il1', target: 'nlrp3_speck', pathway: 'nlrp3', type: 'activate' },
+        // Signal 2: ATP/DAMP -> P2X7/K+ Efflux + mtROS -> NLRP3-NEK7-ASC Speck
+        { id: 'e_nlr_3', source: 'atp_damp', target: 'p2x7_kefflux', pathway: 'nlrp3', type: 'activate' },
+        { id: 'e_nlr_3b', source: 'p2x7_kefflux', target: 'nlrp3_speck', pathway: 'nlrp3', type: 'activate' },
+        { id: 'e_nlr_4', source: 'mt_ros', target: 'nlrp3_speck', pathway: 'nlrp3', type: 'activate' },
+        // Inflammasome Activation -> Caspase-1 -> (a) pro-IL-1β/18 cleavage + (b) N-GSDMD pore -> Secretion
+        { id: 'e_nlr_5', source: 'nlrp3_speck', target: 'caspase1', pathway: 'nlrp3', type: 'activate' },
+        { id: 'e_nlr_6', source: 'caspase1', target: 'gsdmd_pore', pathway: 'nlrp3', type: 'activate' },
+        { id: 'e_nlr_7', source: 'caspase1', target: 'sec_il1b_18', pathway: 'nlrp3', type: 'secrete' },
+        { id: 'e_nlr_8', source: 'gsdmd_pore', target: 'sec_il1b_18', pathway: 'nlrp3', type: 'secrete' },
+
+        // --- PRR 4: cGAS-STING (Cyan) ---
+        { id: 'e_cgas_1', source: 'cytosolic_dsdna', target: 'cgas', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_2', source: 'cgas', target: 'cgamp', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_3', source: 'cgamp', target: 'er_sting', pathway: 'cgas', type: 'activate' },
+        { id: 'e_cgas_4', source: 'er_sting', target: 'golgi_sting', pathway: 'cgas', type: 'translocate' },
+        { id: 'e_cgas_5', source: 'golgi_sting', target: 'tbk1', pathway: 'cgas', type: 'activate' },
+
+        // --- PRR 5: RIG-I / MAVS (Violet) ---
+        { id: 'e_rigi_1', source: 'viral_dsrna', target: 'rigi', pathway: 'rigi', type: 'activate' },
+        { id: 'e_rigi_2', source: 'rigi', target: 'mito_mavs', pathway: 'rigi', type: 'activate' },
+        { id: 'e_rigi_3', source: 'mito_mavs', target: 'traf3', pathway: 'rigi', type: 'activate' },
+
+        // --- SHARED CONVERGENCE & NUCLEAR TRANSCRIPTION ---
+        { id: 'e_sh_1', source: 'traf3', target: 'tbk1', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_2', source: 'tbk1', target: 'mf_irf3', pathway: 'shared', type: 'translocate' },
+        { id: 'e_sh_3', source: 'mf_irf3', target: 'gene_ifnb', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_4', source: 'gene_ifnb', target: 'sec_ifnb', pathway: 'shared', type: 'secrete' },
+
+        { id: 'e_sh_5', source: 'mf_ikk', target: 'mf_nfkb', pathway: 'shared', type: 'translocate' },
+        { id: 'e_sh_6', source: 'mf_nfkb', target: 'gene_tnf_il6', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_7', source: 'mkk_ap1', target: 'gene_tnf_il6', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_8', source: 'nfat', target: 'gene_tnf_il6', pathway: 'dectin1', type: 'activate' },
+
+        { id: 'e_sh_9', source: 'mf_nfkb', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_10', source: 'mkk_ap1', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
+        { id: 'e_sh_11', source: 'nfat', target: 'gene_il12_23', pathway: 'dectin1', type: 'activate' },
+
+        { id: 'e_sh_12', source: 'gene_tnf_il6', target: 'sec_tnf', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_13', source: 'gene_tnf_il6', target: 'sec_cxcl8', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_14', source: 'gene_il12_23', target: 'sec_il12', pathway: 'shared', type: 'secrete' },
+        { id: 'e_sh_15', source: 'gene_il12_23', target: 'sec_il23_il6', pathway: 'shared', type: 'secrete' },
+
+        // --- EXTRACELLULAR PARACRINE BRIDGES TO 5 RESPONDER CELLS ---
+        // 1. Vascular Endothelial Cell (TNF-α + NLRP3 IL-1β)
+        { id: 'e_para_ec_tnf', source: 'sec_tnf', target: 'ec_tnfr1', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf59e0b },
+        { id: 'e_para_ec_il1', source: 'sec_il1b_18', target: 'ec_tnfr1', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
+        { id: 'e_ec_1', source: 'ec_tnfr1', target: 'ec_ikk_nfkb', pathway: 'shared', type: 'translocate' },
+        { id: 'e_ec_2', source: 'ec_ikk_nfkb', target: 'ec_icam1', pathway: 'shared', type: 'activate' },
+
+        // 2. Neutrophil (CXCL8 + TNF-α + Endothelial ICAM-1 cooperation)
+        { id: 'e_para_neut_cxcl8', source: 'sec_cxcl8', target: 'neut_cxcr', pathway: 'shared', type: 'paracrine', cytokineColor: 0x38bdf8 },
+        { id: 'e_para_neut_tnf', source: 'sec_tnf', target: 'neut_cxcr', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf59e0b },
+        { id: 'e_neut_1', source: 'neut_cxcr', target: 'neut_plcb_pi3k', pathway: 'shared', type: 'activate' },
+        { id: 'e_neut_2', source: 'neut_plcb_pi3k', target: 'neut_lfa1_ros', pathway: 'shared', type: 'activate' },
+        { id: 'e_neut_icam_coop', source: 'ec_icam1', target: 'neut_lfa1_ros', pathway: 'shared', type: 'paracrine', cytokineColor: 0xfbbf24 },
+
+        // 3. Bystander Epithelial Cell
+        { id: 'e_para_epi_ifn', source: 'sec_ifnb', target: 'epi_ifnar', pathway: 'shared', type: 'paracrine', cytokineColor: 0x06b6d4 },
+        { id: 'e_epi_1', source: 'epi_ifnar', target: 'epi_jak_isgf3', pathway: 'shared', type: 'translocate' },
+        { id: 'e_epi_2', source: 'epi_jak_isgf3', target: 'epi_isgs', pathway: 'shared', type: 'activate' },
+
+        // 4. NK Cell & Bidirectional IFN-γ Return Loop (IL-12 + NLRP3 IL-18)
+        { id: 'e_para_nk_il12', source: 'sec_il12', target: 'nk_receptors', pathway: 'shared', type: 'paracrine', cytokineColor: 0x818cf8 },
+        { id: 'e_para_nk_il18', source: 'sec_il1b_18', target: 'nk_receptors', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
+        { id: 'e_nk_1', source: 'nk_receptors', target: 'nk_stat4_nfkb', pathway: 'shared', type: 'translocate' },
+        { id: 'e_nk_2', source: 'nk_stat4_nfkb', target: 'nk_ifng_sec', pathway: 'shared', type: 'secrete' },
+        { id: 'e_para_nk_feedback', source: 'nk_ifng_sec', target: 'mf_ifngr', pathway: 'shared', type: 'feedback', cytokineColor: 0x34d399 },
+        { id: 'e_mf_fb_1', source: 'mf_ifngr', target: 'mf_stat1_m1', pathway: 'shared', type: 'translocate' },
+
+        // 5. Naive CD4+ T Cell (Th1 vs Th17 Polarization — IL-23/6 + NLRP3 IL-1β)
+        { id: 'e_para_tc_il12', source: 'sec_il12', target: 'tc_il12r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x818cf8 },
+        { id: 'e_tc_1', source: 'tc_il12r', target: 'tc_th1', pathway: 'shared', type: 'translocate' },
+        { id: 'e_para_tc_il23', source: 'sec_il23_il6', target: 'tc_il23r_1r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x10b981 },
+        { id: 'e_para_tc_il1b', source: 'sec_il1b_18', target: 'tc_il23r_1r', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
+        { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'shared', type: 'translocate' }
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE & DIRECTED TWO-SIGNAL BIOLOGICAL PROPAGATION
+     * ============================================================================
+     */
+    const appState = {
+      selectedNodeId: 'nlrp3_speck',
+      hoveredNodeId: null,
+      knockedOutIds: new Set(),
+      // Each PRR pathway can be: 'show' | 'ghost' | 'hide'
+      pathwayVisibility: {
+        tlr4: 'show',
+        dectin1: 'show',
+        nlrp3: 'show',
+        cgas: 'show',
+        rigi: 'show'
+      },
+      labelMode: 'key',
+      pulseEnabled: true,
+      koClickMode: false,
+      activeScenario: 'all',
+      activePreset: 'wt',
+      activeCameraPreset: 'overview'
+    };
+
+    const nodeMap = new Map(PATHWAY_DATA.nodes.map(n => [n.id, n]));
+
+    function isNodeHidden(node) {
+      if (node.pathway === 'shared') return false;
+      return appState.pathwayVisibility[node.pathway] === 'hide';
+    }
+
+    function isNodeGhosted(node) {
+      if (node.pathway === 'shared') return false;
+      return appState.pathwayVisibility[node.pathway] === 'ghost';
+    }
+
+    /**
+     * Computes real-time biological signal flow across all 5 PRRs and 6 cells:
+     *  - 'ghost' pathways STILL transmit signal (allowing Ghosted TLR4 to supply Signal 1
+     *    NF-κB priming when NLRP3 is in Solo / 2-Signal mode!).
+     *  - 'hide' pathways turn off their primary stimuli.
+     *  - Endosomal TLR4 requires BOTH surface TLR4/MD-2 AND CD14 endocytosis.
+     *  - NLRP3 Inflammasome Speck requires BOTH Signal 1 (cytosolic_pro_il1 primed by NF-κB)
+     *    AND Signal 2 (p2x7_kefflux OR mt_ros).
+     *  - Mature IL-1β/IL-18 secretion requires BOTH active Caspase-1 AND N-GSDMD membrane pores.
+     */
+    function computeSignalPropagation() {
+      const activeNodes = new Set();
+      const activeEdges = new Set();
+
+      const rootStimuli = [
+        { id: 'lps', pathway: 'tlr4' },
+        { id: 'beta_glucan', pathway: 'dectin1' },
+        { id: 'atp_damp', pathway: 'nlrp3' },
+        { id: 'mt_ros', pathway: 'nlrp3' },
+        { id: 'cytosolic_dsdna', pathway: 'cgas' },
+        { id: 'viral_dsrna', pathway: 'rigi' }
+      ];
+
+      for (const stim of rootStimuli) {
+        if (appState.pathwayVisibility[stim.pathway] !== 'hide' && !appState.knockedOutIds.has(stim.id)) {
+          activeNodes.add(stim.id);
+        }
+      }
+
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const edge of PATHWAY_DATA.edges) {
+          const srcNode = nodeMap.get(edge.source);
+          const tgtNode = nodeMap.get(edge.target);
+          if (isNodeHidden(srcNode) || isNodeHidden(tgtNode)) continue;
+          if (!activeNodes.has(edge.source)) continue;
+          if (appState.knockedOutIds.has(edge.source) || appState.knockedOutIds.has(edge.target)) continue;
+
+          // Gate 1: Endosomal TLR4 requires BOTH surface TLR4/MD-2 and CD14
+          if (edge.target === 'endo_tlr4') {
+            if (!activeNodes.has('cd14') || !activeNodes.has('tlr4_surf')) continue;
+          }
+
+          // Gate 2: NLRP3-NEK7-ASC Speck requires Signal 1 (cytosolic_pro_il1) AND Signal 2 (p2x7_kefflux OR mt_ros)
+          if (edge.target === 'nlrp3_speck') {
+            const hasSignal1 = activeNodes.has('cytosolic_pro_il1');
+            const hasSignal2 = activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros');
+            if (!hasSignal1 || !hasSignal2) continue;
+          }
+
+          // Gate 3: Mature IL-1β/IL-18 requires Caspase-1 cleavage AND open N-GSDMD pores
+          if (edge.target === 'sec_il1b_18') {
+            if (!activeNodes.has('caspase1') || !activeNodes.has('gsdmd_pore')) continue;
+          }
+
+          if (!activeEdges.has(edge.id)) {
+            activeEdges.add(edge.id);
+            changed = true;
+          }
+          if (!activeNodes.has(edge.target)) {
+            activeNodes.add(edge.target);
+            changed = true;
+          }
+        }
+      }
+
+      return { activeNodes, activeEdges };
+    }
+
+    /**
+     * ============================================================================
+     * 4. THREE.JS r160 SCENE, CSS2DRENDERER, ORBITCONTROLS (zoomToCursor), & NODES
+     * ============================================================================
+     */
+    let scene, camera, renderer, labelRenderer, controls, raycaster, pointer;
+    const container = document.getElementById('webgl-container');
+
+    const nodeMeshes = new Map();
+    const edgeObjects = new Map();
+    const clickableMeshes = [];
+    const labelObjects = new Map();
+
+    // Custom animated sub-meshes for NLRP3 dramatic visualization
+    let ascSpeckWheelGroup = null;
+    let kEffluxParticles = [];
+    let gsdmdPoreGroup = null;
+
+    // Effector visual halos
+    let icamHaloMesh = null;
+    let epiShieldMesh = null;
+    let m1HaloMesh = null;
+    let neutHaloMesh = null;
+
+    // Smooth camera animation state (updates BOTH camera.position AND controls.target!)
+    const cameraAnim = {
+      active: false,
+      targetPos: new THREE.Vector3(0, 12, 46),
+      targetLook: new THREE.Vector3(0, -0.5, 0)
+    };
+
+    // Keyboard WASD / Arrow panning state
+    const keysPressed = new Set();
+
+    const CAMERA_PRESETS = {
+      overview: { pos: new THREE.Vector3(0, 12, 46), look: new THREE.Vector3(0, -0.5, 0) },
+      membrane: { pos: new THREE.Vector3(-19, 3, 22), look: new THREE.Vector3(-9, -0.5, 5) },
+      nlrp3: { pos: new THREE.Vector3(16.5, -3.5, 16.5), look: new THREE.Vector3(8.5, -4.8, 3.2) },
+      organelles: { pos: new THREE.Vector3(0, 14, 19), look: new THREE.Vector3(0, 5.5, 0) },
+      nucleus: { pos: new THREE.Vector3(0, -2.5, 14), look: new THREE.Vector3(0, -5.8, 0) },
+      vascular: { pos: new THREE.Vector3(-23, -3, 25), look: new THREE.Vector3(-21, -7.0, 10) },
+      lymphoid: { pos: new THREE.Vector3(0, 19, -29), look: new THREE.Vector3(0, 9.5, -10) },
+      epithelial: { pos: new THREE.Vector3(24, -1.5, 22), look: new THREE.Vector3(22.5, -3.6, 8.0) }
+    };
+
+    function initThreeScene() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050912);
+      scene.fog = new THREE.FogExp2(0x050912, 0.0072);
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 280);
+      camera.position.copy(CAMERA_PRESETS.overview.pos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      container.appendChild(renderer.domElement);
+
+      // CSS2DRenderer for crisp, rock-solid 3D HTML labels
+      labelRenderer = new CSS2DRenderer();
+      labelRenderer.setSize(width, height);
+      labelRenderer.domElement.style.position = 'absolute';
+      labelRenderer.domElement.style.top = '0px';
+      labelRenderer.domElement.style.left = '0px';
+      labelRenderer.domElement.style.pointerEvents = 'none';
+      labelRenderer.domElement.style.zIndex = '10';
+      container.appendChild(labelRenderer.domElement);
+
+      // OrbitControls r160 with cursor-directed zoom & free screen-space panning
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.zoomToCursor = true;
+      controls.enablePan = true;
+      controls.screenSpacePanning = true;
+      controls.panSpeed = 0.9;
+      controls.zoomSpeed = 1.15;
+      controls.minDistance = 4.5;
+      controls.maxDistance = 90;
+      controls.target.copy(CAMERA_PRESETS.overview.look);
+      controls.addEventListener('start', () => {
+        cameraAnim.active = false;
+      });
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
+      setupLighting();
+      buildSixCellMicroenvironment();
+      buildPathwayNetwork3D();
+      setupInteractionEvents();
+    }
+
+    function setupLighting() {
+      scene.add(new THREE.AmbientLight(0x334155, 1.65));
+
+      const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.45);
+      keyLight.position.set(18, 32, 34);
+      scene.add(keyLight);
+
+      const backLight = new THREE.DirectionalLight(0x818cf8, 0.95);
+      backLight.position.set(-20, 18, -32);
+      scene.add(backLight);
+
+      const mfLight = new THREE.PointLight(0x38bdf8, 1.35, 30);
+      mfLight.position.set(0, 0, 2);
+      scene.add(mfLight);
+    }
+
+    /**
+     * Builds Central Macrophage (with 4 organelles & rim ring) + 5 Responder Cells
+     */
+    function buildSixCellMicroenvironment() {
+      // =========================================================================
+      // CENTRAL CELL: MACROPHAGE (Origin 0,0,0, Radius 14)
+      // =========================================================================
+      const mfShell = new THREE.Mesh(
+        new THREE.SphereGeometry(14, 56, 40),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.13,
+          transparent: true,
+          opacity: 0.08,
+          roughness: 0.25,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      scene.add(mfShell);
+
+      // Subtle glowing plasma-membrane rim ring to visually anchor surface receptors
+      const rimRing = new THREE.Mesh(
+        new THREE.TorusGeometry(14.0, 0.05, 10, 96),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 })
+      );
+      rimRing.rotation.x = Math.PI / 2.3;
+      scene.add(rimRing);
+
+      const mfWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(14.04, 2)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.1 })
+      );
+      scene.add(mfWire);
+
+      // 1. Early Endosome (-6.5, 6.2, 4.5)
+      const endoPos = new THREE.Vector3(-6.5, 6.2, 4.5);
+      const endoMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.3, 32, 24),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x06b6d4,
+          emissive: 0x0e7490,
+          emissiveIntensity: 0.24,
+          transparent: true,
+          opacity: 0.18,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      endoMesh.position.copy(endoPos);
+      scene.add(endoMesh);
+
+      const endoWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.33, 1)),
+        new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24 })
+      );
+      endoWire.position.copy(endoPos);
+      scene.add(endoWire);
+
+      // 2. ER & Golgi Stacks (5.2, 6.2, -4.3)
+      const erPos = new THREE.Vector3(5.2, 6.2, -4.3);
+      for (let s = 0; s < 3; s++) {
+        const cisternaGeo = new THREE.SphereGeometry(1, 28, 18);
+        cisternaGeo.scale(2.5 - s * 0.25, 0.35, 1.8 - s * 0.2);
+        const cisterna = new THREE.Mesh(
+          cisternaGeo,
+          new THREE.MeshPhysicalMaterial({
+            color: 0x14b8a6,
+            emissive: 0x0f766e,
+            emissiveIntensity: 0.25,
+            transparent: true,
+            opacity: 0.22,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        cisterna.position.set(erPos.x, erPos.y + (s - 1) * 0.9, erPos.z);
+        cisterna.rotation.z = -0.22;
+        scene.add(cisterna);
+      }
+
+      // 3. Mitochondrion (7.6, -1.4, 5.2)
+      const mitoPos = new THREE.Vector3(7.6, -1.4, 5.2);
+      const mitoGeo = new THREE.SphereGeometry(1, 32, 24);
+      mitoGeo.scale(2.6, 1.35, 1.45);
+      const mitoMesh = new THREE.Mesh(
+        mitoGeo,
+        new THREE.MeshPhysicalMaterial({
+          color: 0xa855f7,
+          emissive: 0x6b21a8,
+          emissiveIntensity: 0.24,
+          transparent: true,
+          opacity: 0.2,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      mitoMesh.position.copy(mitoPos);
+      mitoMesh.rotation.set(0.2, -0.35, -0.35);
+      scene.add(mitoMesh);
+
+      const mitoWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(mitoGeo, 20),
+        new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.25 })
+      );
+      mitoWire.position.copy(mitoPos);
+      mitoWire.rotation.copy(mitoMesh.rotation);
+      scene.add(mitoWire);
+
+      // 4. Macrophage Double-Membrane Nucleus (0.0, -5.8, 0.0)
+      const nucPos = new THREE.Vector3(0.0, -5.8, 0.0);
+      const nucOuter = new THREE.Mesh(
+        new THREE.SphereGeometry(3.8, 40, 30),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x6366f1,
+          emissive: 0x3730a3,
+          emissiveIntensity: 0.26,
+          transparent: true,
+          opacity: 0.2,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      nucOuter.position.copy(nucPos);
+      scene.add(nucOuter);
+
+      const nucInner = new THREE.Mesh(
+        new THREE.SphereGeometry(3.45, 28, 20),
+        new THREE.MeshBasicMaterial({ color: 0x818cf8, wireframe: true, transparent: true, opacity: 0.12 })
+      );
+      nucInner.position.copy(nucPos);
+      scene.add(nucInner);
+
+      // =========================================================================
+      // SURROUNDING RESPONDER CELLS (5 CELLS)
+      // =========================================================================
+      addResponderCellShell(new THREE.Vector3(-22.5, -3.8, 8.2), [4.8, 2.8, 3.4], 0xf59e0b, 0xb45309, [-23.8, -3.6, 8.0], 1.35);
+
+      const neutCenter = new THREE.Vector3(-20.8, -10.5, 12.8);
+      const neutShell = new THREE.Mesh(
+        new THREE.SphereGeometry(3.8, 36, 28),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0369a1,
+          emissiveIntensity: 0.15,
+          transparent: true,
+          opacity: 0.095,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      neutShell.position.copy(neutCenter);
+      scene.add(neutShell);
+
+      const lobeOffsets = [[-0.9, 0.3, 0.2], [0.1, -0.5, -0.2], [0.95, 0.25, 0.15]];
+      for (const off of lobeOffsets) {
+        const lobe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.72, 20, 16),
+          new THREE.MeshPhysicalMaterial({
+            color: 0x0284c7,
+            emissive: 0x075985,
+            emissiveIntensity: 0.28,
+            transparent: true,
+            opacity: 0.28,
+            depthWrite: false
+          })
+        );
+        lobe.position.set(neutCenter.x + off[0], neutCenter.y + off[1], neutCenter.z + off[2]);
+        scene.add(lobe);
+      }
+
+      addResponderCellShell(new THREE.Vector3(23.0, -3.6, 8.0), [4.5, 3.2, 3.4], 0x06b6d4, 0x0e7490, [23.2, -3.6, 8.0], 1.4);
+      addResponderCellShell(new THREE.Vector3(-18.5, 10.5, -10.8), [3.9, 3.9, 3.9], 0x34d399, 0x065f46, [-19.8, 10.6, -11.6], 1.75);
+      addResponderCellShell(new THREE.Vector3(18.8, 10.4, -11.0), [4.1, 4.1, 4.1], 0x818cf8, 0x3730a3, [19.5, 10.8, -11.4], 1.85);
+
+      // Ambient Interstitial Matrix Particles
+      const partCount = 190;
+      const partPos = new Float32Array(partCount * 3);
+      for (let i = 0; i < partCount; i++) {
+        partPos[i * 3] = (Math.random() - 0.5) * 62;
+        partPos[i * 3 + 1] = (Math.random() - 0.5) * 32;
+        partPos[i * 3 + 2] = (Math.random() - 0.5) * 38;
+      }
+      const partGeo = new THREE.BufferGeometry();
+      partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+      scene.add(new THREE.Points(partGeo, new THREE.PointsMaterial({
+        color: 0x64748b,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.28
+      })));
+
+      // Landmark Banners using CSS2DObject
+      registerCellBanner('MACROPHAGE (MΦ — 5 PRRs)', new THREE.Vector3(0, 14.9, 0), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
+      registerCellBanner('EARLY ENDOSOME', new THREE.Vector3(-6.5, 8.9, 4.5), 'text-cyan-300/85 bg-cyan-950/65 border-cyan-500/30');
+      registerCellBanner('ER & GOLGI', new THREE.Vector3(5.2, 8.7, -4.3), 'text-teal-300/85 bg-teal-950/65 border-teal-500/30');
+      registerCellBanner('MITOCHONDRION', new THREE.Vector3(7.6, 0.7, 5.2), 'text-purple-300/85 bg-purple-950/65 border-purple-500/30');
+      registerCellBanner('MΦ NUCLEUS', new THREE.Vector3(0, -10.1, 0), 'text-indigo-300/85 bg-indigo-950/65 border-indigo-500/30');
+
+      registerCellBanner('VASCULAR ENDOTHELIUM', new THREE.Vector3(-22.5, -0.3, 8.2), 'text-amber-300 bg-amber-950/80 border-amber-500/40');
+      registerCellBanner('NEUTROPHIL (PMN)', new THREE.Vector3(-20.8, -14.8, 12.8), 'text-sky-300 bg-sky-950/80 border-sky-500/40');
+      registerCellBanner('BYSTANDER EPITHELIUM', new THREE.Vector3(23.0, 0.2, 8.0), 'text-cyan-300 bg-cyan-950/80 border-cyan-500/40');
+      registerCellBanner('NK CELL (IFN-γ LOOP)', new THREE.Vector3(-18.5, 15.1, -10.8), 'text-emerald-300 bg-emerald-950/80 border-emerald-500/40');
+      registerCellBanner('NAIVE CD4⁺ T CELL', new THREE.Vector3(18.8, 15.2, -11.0), 'text-indigo-300 bg-indigo-950/80 border-indigo-500/40');
+    }
+
+    function addResponderCellShell(center, radii, colorHex, emissiveHex, nucCoords, nucRadius) {
+      const geo = new THREE.SphereGeometry(1, 38, 28);
+      geo.scale(radii[0], radii[1], radii[2]);
+      const shell = new THREE.Mesh(
+        geo,
+        new THREE.MeshPhysicalMaterial({
+          color: colorHex,
+          emissive: emissiveHex,
+          emissiveIntensity: 0.14,
+          transparent: true,
+          opacity: 0.09,
+          roughness: 0.28,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      shell.position.copy(center);
+      scene.add(shell);
+
+      const wireGeo = new THREE.IcosahedronGeometry(1.01, 2);
+      wireGeo.scale(radii[0], radii[1], radii[2]);
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(wireGeo),
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.12 })
+      );
+      wire.position.copy(center);
+      scene.add(wire);
+
+      const nuc = new THREE.Mesh(
+        new THREE.SphereGeometry(nucRadius, 28, 20),
+        new THREE.MeshPhysicalMaterial({
+          color: colorHex,
+          emissive: emissiveHex,
+          emissiveIntensity: 0.26,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      nuc.position.set(...nucCoords);
+      scene.add(nuc);
+    }
+
+    function registerCellBanner(text, pos3D, styleClass) {
+      const el = document.createElement('div');
+      el.className = `cell-banner-3d px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase border backdrop-blur-xs ${styleClass}`;
+      el.textContent = text;
+      const obj = new CSS2DObject(el);
+      obj.position.copy(pos3D);
+      scene.add(obj);
+    }
+
+    /**
+     * Builds all 3D Protein/Cytokine Nodes (including custom ASC Speck Wheel,
+     * N-GSDMD Pyroptotic Pore Ring, and K+ Efflux Particles) + CSS2D Labels
+     */
+    function buildPathwayNetwork3D() {
+      for (const node of PATHWAY_DATA.nodes) {
+        const group = new THREE.Group();
+        group.position.set(...node.pos);
+
+        // Orient membrane-anchored receptors radially along the cell surface normal
+        if (node.membraneAnchor) {
+          const radialDir = new THREE.Vector3(...node.pos).normalize();
+          const up = new THREE.Vector3(0, 1, 0);
+          group.quaternion.setFromUnitVectors(up, radialDir);
+        }
+
+        let geo;
+        if (node.shape === 'ligand') {
+          geo = new THREE.IcosahedronGeometry(node.radius, 0);
+        } else if (node.shape === 'receptor') {
+          geo = new THREE.CylinderGeometry(node.radius * 0.56, node.radius * 0.56, node.radius * 2.1, 20);
+        } else if (node.shape === 'kinase') {
+          geo = new THREE.OctahedronGeometry(node.radius, 1);
+        } else if (node.shape === 'tf') {
+          geo = new THREE.DodecahedronGeometry(node.radius, 0);
+        } else if (node.shape === 'promoter') {
+          geo = new THREE.TorusGeometry(node.radius * 0.85, 0.17, 12, 28);
+        } else if (node.shape === 'cytokine') {
+          geo = new THREE.IcosahedronGeometry(node.radius, 1);
+        } else if (node.shape === 'effector') {
+          geo = new THREE.OctahedronGeometry(node.radius * 1.05, 0);
+        } else if (node.shape === 'asc_speck') {
+          // Central core of the multi-subunit NLRP3-NEK7-ASC Speck wheel
+          geo = new THREE.TorusGeometry(node.radius * 0.72, 0.22, 16, 36);
+        } else if (node.shape === 'gsdmd_pore') {
+          // Open transmembrane N-GSDMD barrel conduit!
+          geo = new THREE.TorusGeometry(node.radius * 0.82, 0.24, 16, 32);
+        } else {
+          geo = new THREE.SphereGeometry(node.radius, 22, 16);
+        }
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.45,
+          roughness: 0.24,
+          metalness: 0.22,
+          transparent: true,
+          opacity: 0.96
+        });
+
+        const coreMesh = new THREE.Mesh(geo, mat);
+        if (node.shape === 'promoter') {
+          coreMesh.rotation.x = Math.PI / 2.2;
+        } else if (node.shape === 'gsdmd_pore') {
+          // Orient pore opening perpendicular to the plasma membrane normal
+          coreMesh.rotation.x = Math.PI / 2;
+        }
+        group.add(coreMesh);
+
+        // CUSTOM 1: Multi-Subunit Rotating ASC Speck Wheel Blades
+        if (node.id === 'nlrp3_speck') {
+          ascSpeckWheelGroup = new THREE.Group();
+          const spokeCount = 8;
+          for (let s = 0; s < spokeCount; s++) {
+            const angle = (s / spokeCount) * Math.PI * 2;
+            const spoke = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.24, 0),
+              new THREE.MeshStandardMaterial({
+                color: 0xfb7185,
+                emissive: 0xf43f5e,
+                emissiveIntensity: 0.75,
+                roughness: 0.2
+              })
+            );
+            spoke.position.set(Math.cos(angle) * (node.radius * 1.15), Math.sin(angle) * (node.radius * 1.15), 0);
+            ascSpeckWheelGroup.add(spoke);
+          }
+          group.add(ascSpeckWheelGroup);
+        }
+
+        // CUSTOM 2: P2X7 Outward K+ Efflux Particles Exiting the Membrane
+        if (node.id === 'p2x7_kefflux') {
+          for (let k = 0; k < 5; k++) {
+            const kDot = new THREE.Mesh(
+              new THREE.SphereGeometry(0.15, 10, 10),
+              new THREE.MeshBasicMaterial({ color: 0xfda4af, transparent: true, opacity: 0.9 })
+            );
+            group.add(kDot);
+            kEffluxParticles.push({ mesh: kDot, offset: k / 5 });
+          }
+        }
+
+        // CUSTOM 3: N-GSDMD Pore Inner Glowing Barrel Collar
+        if (node.id === 'gsdmd_pore') {
+          gsdmdPoreGroup = new THREE.Mesh(
+            new THREE.CylinderGeometry(node.radius * 0.65, node.radius * 0.65, 0.7, 24, 1, true),
+            new THREE.MeshBasicMaterial({
+              color: 0xfb7185,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.55
+            })
+          );
+          group.add(gsdmdPoreGroup);
+        }
+
+        // Effector Halos
+        if (node.id === 'ec_icam1') {
+          icamHaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 })
+          );
+          icamHaloMesh.rotation.x = Math.PI / 2;
+          group.add(icamHaloMesh);
+        } else if (node.id === 'epi_isgs') {
+          epiShieldMesh = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(node.radius * 1.65, 1),
+            new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.48 })
+          );
+          group.add(epiShieldMesh);
+        } else if (node.id === 'mf_stat1_m1') {
+          m1HaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.75 })
+          );
+          group.add(m1HaloMesh);
+        } else if (node.id === 'neut_lfa1_ros') {
+          neutHaloMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(node.radius * 1.55, 0.09, 12, 36),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
+          );
+          group.add(neutHaloMesh);
+        }
+
+        // Selection Ring
+        const selRing = new THREE.Mesh(
+          new THREE.RingGeometry(node.radius * 1.38, node.radius * 1.68, 32),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+        );
+        group.add(selRing);
+
+        // Knockout Wireframe Ring
+        const koRing = new THREE.Mesh(
+          new THREE.TorusGeometry(node.radius * 1.45, 0.09, 10, 28),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0 })
+        );
+        koRing.rotation.x = Math.PI / 4;
+        group.add(koRing);
+
+        // Generous Invisible Hit Sphere
+        const hitMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(Math.max(node.radius * 1.7, 1.05), 12, 12),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitMesh.userData.nodeId = node.id;
+        group.add(hitMesh);
+        clickableMeshes.push(hitMesh);
+
+        // CSS2D Label Attached Directly to 3D Node Group
+        const labelEl = document.createElement('div');
+        labelEl.className = 'node-label-3d px-2 py-0.5 rounded-lg text-[10px] font-semibold border shadow-md backdrop-blur-xs';
+        labelEl.textContent = node.shortLabel;
+        labelEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleNodeClick(node.id);
+        });
+        labelEl.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          focusCameraOnNode(node.id);
+        });
+
+        const labelObj = new CSS2DObject(labelEl);
+        labelObj.position.set(0, node.radius * 1.15, 0);
+        group.add(labelObj);
+        labelObjects.set(node.id, { obj: labelObj, el: labelEl });
+
+        scene.add(group);
+        nodeMeshes.set(node.id, { group, coreMesh, selRing, koRing });
+      }
+
+      // Build Intracellular Tubes & Extracellular Paracrine Cytokine Streams
+      for (const edge of PATHWAY_DATA.edges) {
+        const src = nodeMap.get(edge.source);
+        const tgt = nodeMap.get(edge.target);
+
+        const pStart = new THREE.Vector3(...src.pos);
+        const pEnd = new THREE.Vector3(...tgt.pos);
+        const pMid = pStart.clone().lerp(pEnd, 0.5);
+
+        const dir = pEnd.clone().sub(pStart);
+        const perp = new THREE.Vector3(-dir.y, dir.x, dir.z * 0.25).normalize();
+
+        if (edge.type === 'paracrine') {
+          pMid.y += 0.9;
+          pMid.z += 0.8;
+        } else if (edge.type === 'feedback') {
+          pMid.y += 2.6;
+          pMid.x -= 1.4;
+        } else {
+          pMid.addScaledVector(perp, edge.type === 'translocate' ? 0.65 : 0.3);
+        }
+
+        const curve = new THREE.CatmullRomCurve3([pStart, pMid, pEnd]);
+
+        const isExtracellular = edge.type === 'paracrine' || edge.type === 'feedback';
+        const tubeRadius = isExtracellular ? 0.055 : 0.088;
+        const tubeGeo = new THREE.TubeGeometry(curve, 28, tubeRadius, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: isExtracellular ? 0.3 : 0.64
+        });
+        const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        scene.add(tubeMesh);
+
+        const pulses = [];
+        const isNlrp3 = edge.pathway === 'nlrp3';
+        const pulseCount = isExtracellular ? 6 : (isNlrp3 ? 4 : 2);
+        const pulseRadius = isExtracellular ? 0.23 : (isNlrp3 ? 0.2 : 0.16);
+        const pulseGeo = new THREE.SphereGeometry(pulseRadius, 12, 12);
+
+        for (let i = 0; i < pulseCount; i++) {
+          const pulseMat = new THREE.MeshBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.96
+          });
+          const pulseMesh = new THREE.Mesh(pulseGeo, pulseMat);
+          scene.add(pulseMesh);
+          pulses.push({
+            mesh: pulseMesh,
+            offset: i / pulseCount,
+            wobblePhase: i * 1.4
+          });
+        }
+
+        edgeObjects.set(edge.id, { tubeMesh, curve, pulses, edge });
+      }
+    }
+
+    function getPathwayHex(pathwayKey) {
+      if (PATHWAY_META[pathwayKey]) return PATHWAY_META[pathwayKey].hex;
+      return 0x38bdf8;
+    }
+
+    /**
+     * Synchronizes 3D Visibility (Show / Ghost / Hide), Knockouts, and Active Signal Pulses
+     */
+    function sync3DVisualState() {
+      const { activeNodes, activeEdges } = computeSignalPropagation();
+
+      for (const node of PATHWAY_DATA.nodes) {
+        const entry = nodeMeshes.get(node.id);
+        const hidden = isNodeHidden(node);
+        const ghosted = isNodeGhosted(node);
+
+        entry.group.visible = !hidden;
+        if (hidden) continue;
+
+        const isKO = appState.knockedOutIds.has(node.id);
+        const isActive = activeNodes.has(node.id) && !isKO;
+        const isSelected = appState.selectedNodeId === node.id;
+        const isHovered = appState.hoveredNodeId === node.id;
+        const mat = entry.coreMesh.material;
+
+        if (ghosted) {
+          mat.color.setHex(getPathwayHex(node.pathway));
+          mat.emissive.setHex(0x0f172a);
+          mat.emissiveIntensity = 0.08;
+          mat.wireframe = false;
+          mat.opacity = 0.14;
+          entry.koRing.material.opacity = isKO ? 0.35 : 0;
+          entry.selRing.material.opacity = isSelected ? 0.75 : (isHovered ? 0.45 : 0);
+          continue;
+        }
+
+        if (isKO) {
+          mat.color.setHex(0xf43f5e);
+          mat.emissive.setHex(0x9f1239);
+          mat.emissiveIntensity = 0.75;
+          mat.wireframe = true;
+          mat.opacity = 0.96;
+          entry.koRing.material.opacity = 0.95;
+        } else if (!isActive) {
+          mat.color.setHex(0x334155);
+          mat.emissive.setHex(0x0f172a);
+          mat.emissiveIntensity = 0.1;
+          mat.wireframe = false;
+          mat.opacity = 0.3;
+          entry.koRing.material.opacity = 0;
+        } else {
+          mat.wireframe = false;
+          mat.opacity = 0.96;
+          entry.koRing.material.opacity = 0;
+
+          const baseHex = getPathwayHex(node.pathway);
+          mat.color.setHex(baseHex);
+          mat.emissive.setHex(baseHex);
+          mat.emissiveIntensity = node.pathway === 'nlrp3' ? 0.48 : 0.35;
+        }
+
+        entry.selRing.material.opacity = isSelected ? 0.95 : (isHovered ? 0.55 : 0);
+        entry.selRing.material.color.setHex(isKO ? 0xf43f5e : (isSelected ? 0xffffff : 0x38bdf8));
+      }
+
+      // Custom NLRP3 & Effector Sub-Mesh Visibility
+      const speckActive = activeNodes.has('nlrp3_speck') && !appState.knockedOutIds.has('nlrp3_speck') && !isNodeHidden(nodeMap.get('nlrp3_speck'));
+      if (ascSpeckWheelGroup) ascSpeckWheelGroup.visible = speckActive;
+
+      const p2x7Active = activeNodes.has('p2x7_kefflux') && !appState.knockedOutIds.has('p2x7_kefflux') && !isNodeHidden(nodeMap.get('p2x7_kefflux'));
+      kEffluxParticles.forEach(k => { k.mesh.visible = p2x7Active && appState.pulseEnabled; });
+
+      const gsdmdActive = activeNodes.has('gsdmd_pore') && !appState.knockedOutIds.has('gsdmd_pore') && !isNodeHidden(nodeMap.get('gsdmd_pore'));
+      if (gsdmdPoreGroup) gsdmdPoreGroup.visible = gsdmdActive;
+
+      if (icamHaloMesh) icamHaloMesh.visible = activeNodes.has('ec_icam1') && !appState.knockedOutIds.has('ec_icam1');
+      if (epiShieldMesh) epiShieldMesh.visible = activeNodes.has('epi_isgs') && !appState.knockedOutIds.has('epi_isgs');
+      if (m1HaloMesh) m1HaloMesh.visible = activeNodes.has('mf_stat1_m1') && !appState.knockedOutIds.has('mf_stat1_m1');
+      if (neutHaloMesh) neutHaloMesh.visible = activeNodes.has('neut_lfa1_ros') && !appState.knockedOutIds.has('neut_lfa1_ros');
+
+      // Update Edges
+      for (const [edgeId, obj] of edgeObjects.entries()) {
+        const edge = obj.edge;
+        const srcNode = nodeMap.get(edge.source);
+        const tgtNode = nodeMap.get(edge.target);
+
+        const hidden = isNodeHidden(srcNode) || isNodeHidden(tgtNode);
+        obj.tubeMesh.visible = !hidden;
+        if (hidden) {
+          obj.pulses.forEach(p => { p.mesh.visible = false; });
+          continue;
+        }
+
+        const ghosted = isNodeGhosted(srcNode) || isNodeGhosted(tgtNode);
+        const isActive = activeEdges.has(edgeId) && !ghosted;
+        const isExtracellular = edge.type === 'paracrine' || edge.type === 'feedback';
+
+        if (ghosted) {
+          obj.tubeMesh.material.color.setHex(getPathwayHex(edge.pathway));
+          obj.tubeMesh.material.opacity = 0.09;
+          obj.pulses.forEach(p => { p.mesh.visible = false; });
+        } else if (!isActive) {
+          obj.tubeMesh.material.color.setHex(0x1e293b);
+          obj.tubeMesh.material.opacity = isExtracellular ? 0.1 : 0.18;
+          obj.pulses.forEach(p => { p.mesh.visible = false; });
+        } else {
+          const hex = edge.cytokineColor || getPathwayHex(edge.pathway);
+          obj.tubeMesh.material.color.setHex(hex);
+          obj.tubeMesh.material.opacity = isExtracellular ? 0.36 : 0.66;
+
+          obj.pulses.forEach(p => {
+            p.mesh.visible = appState.pulseEnabled;
+            p.mesh.material.color.setHex(hex);
+          });
+        }
+      }
+
+      updateTissueDashboard(activeNodes);
+      updateProjectedLabelStyles(activeNodes);
+      updateNlrp3StatusBanner(activeNodes);
+    }
+
+    function updateNlrp3StatusBanner(activeNodes) {
+      const banner = document.getElementById('nlrp3-status-banner');
+      if (!banner) return;
+
+      const isNlrp3Focused = appState.pathwayVisibility.nlrp3 === 'show' &&
+        (appState.pathwayVisibility.tlr4 === 'ghost' || appState.activeScenario === 'nlrp3');
+
+      if (isNlrp3Focused) {
+        banner.classList.remove('hidden');
+        const sig1 = activeNodes.has('cytosolic_pro_il1');
+        const sig2 = activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros');
+        if (sig1 && sig2) {
+          banner.innerHTML = `<span class="font-bold text-rose-300">2-Signal NLRP3 Active:</span> Signal 1 Priming (Ghosted) + Signal 2 K⁺ Efflux → Caspase-1 &amp; N-GSDMD Pore Secretion`;
+        } else if (!sig1) {
+          banner.innerHTML = `<span class="font-bold text-amber-300">Blocked (Unprimed):</span> Signal 2 is present, but Signal 1 NF-κB priming is off — no pro-IL-1β or NLRP3 synthesized!`;
+        } else {
+          banner.innerHTML = `<span class="font-bold text-amber-300">Primed Only (No Signal 2):</span> Signal 1 synthesized pro-IL-1β, awaiting P2X7 / K⁺ efflux to assemble ASC speck.`;
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. CSS2D LABEL STYLING & VISIBILITY
+     * ============================================================================
+     */
+    function updateProjectedLabelStyles(activeNodes) {
+      for (const node of PATHWAY_DATA.nodes) {
+        const entry = labelObjects.get(node.id);
+        if (!entry) continue;
+        const { obj, el } = entry;
+
+        if (isNodeHidden(node)) {
+          obj.visible = false;
+          continue;
+        }
+
+        const ghosted = isNodeGhosted(node);
+        const isKO = appState.knockedOutIds.has(node.id);
+        const isActive = activeNodes.has(node.id) && !isKO;
+        const isSelected = appState.selectedNodeId === node.id;
+        const isHovered = appState.hoveredNodeId === node.id;
+
+        if (ghosted && !isSelected && !isKO && !isHovered) {
+          obj.visible = false;
+          continue;
+        }
+
+        if (appState.labelMode === 'key' && !node.keyNode && !isSelected && !isKO && !isHovered) {
+          obj.visible = false;
+          continue;
+        }
+
+        obj.visible = true;
+
+        if (isKO) {
+          el.className = 'node-label-3d px-2 py-0.5 rounded-lg text-[10px] font-bold border shadow-md bg-rose-950/95 text-rose-200 border-rose-500';
+          el.textContent = `KO • ${node.shortLabel}`;
+        } else if (isSelected || isHovered) {
+          el.className = 'node-label-3d px-2.5 py-0.5 rounded-lg text-[10px] font-bold border shadow-lg bg-slate-900/95 text-white border-white';
+          el.textContent = node.shortLabel;
+        } else if (!isActive) {
+          el.className = 'node-label-3d px-1.5 py-0.5 rounded-lg text-[9px] font-medium border bg-slate-950/70 text-slate-500 border-slate-800';
+          el.textContent = node.shortLabel;
+        } else {
+          const badgeClass = PATHWAY_META[node.pathway]
+            ? PATHWAY_META[node.pathway].badgeClass
+            : 'border-sky-500/55 text-sky-100';
+          el.className = `node-label-3d px-2 py-0.5 rounded-lg text-[10px] font-semibold border shadow-md bg-slate-950/88 ${badgeClass}`;
+          el.textContent = node.shortLabel;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. LIVE 6-CELL DASHBOARD & BIOCHEMICAL INSPECTOR DRAWER
+     * ============================================================================
+     */
+    function updateTissueDashboard(activeNodes) {
+      const has = id => activeNodes.has(id) && !appState.knockedOutIds.has(id);
+
+      const koCount = appState.knockedOutIds.size;
+      const koBadge = document.getElementById('ko-count-badge');
+      koBadge.textContent = `${koCount} Knockout${koCount === 1 ? '' : 's'}`;
+      koBadge.className = koCount > 0
+        ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+        : 'text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+
+      // 1. M1 Killing & IL-1β/IL-18 Secretion
+      const il1Secreted = has('sec_il1b_18');
+      const m1Licensed = has('mf_stat1_m1');
+      const mfBadge = document.getElementById('status-mf-m1');
+      const mfDesc = document.getElementById('desc-mf-m1');
+      if (il1Secreted && m1Licensed) {
+        mfBadge.textContent = 'MAXIMAL';
+        mfBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        mfDesc.textContent = 'GSDMD pores + NK IFN-γ iNOS';
+      } else if (il1Secreted) {
+        mfBadge.textContent = 'IL-1β/18 OUT';
+        mfBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        mfDesc.textContent = 'NLRP3 pyroptotic release active';
+      } else if (m1Licensed) {
+        mfBadge.textContent = 'NO IL-1β/18';
+        mfBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        mfDesc.textContent = 'M1 active; NLRP3/GSDMD blocked';
+      } else {
+        mfBadge.textContent = 'UNPRIMED';
+        mfBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        mfDesc.textContent = 'Lacks M1 & IL-1β/18 output';
+      }
+
+      // 2. Endothelium
+      setStatusCard(
+        'status-endo',
+        'desc-endo',
+        has('ec_icam1'),
+        'ACTIVE',
+        has('sec_tnf') && il1Secreted ? 'TNF-α + IL-1β → ICAM-1/VCAM-1' : (il1Secreted ? 'IL-1β → IL-1R1 → ICAM-1' : 'TNF-α → TNFR1 → ICAM-1'),
+        'DORMANT',
+        'Needs TNF-α or IL-1β input'
+      );
+
+      // 3. Neutrophil
+      const neutFull = has('neut_lfa1_ros') && has('ec_icam1');
+      const neutPartial = has('neut_lfa1_ros') && !has('ec_icam1');
+      const neutBadge = document.getElementById('status-neut');
+      const neutDesc = document.getElementById('desc-neut');
+      if (neutFull) {
+        neutBadge.textContent = 'ROS/NETs';
+        neutBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        neutDesc.textContent = 'CXCL8 + ICAM-1 LFA-1 arrest';
+      } else if (neutPartial) {
+        neutBadge.textContent = 'NO ARREST';
+        neutBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        neutDesc.textContent = 'Lacks endothelial ICAM-1';
+      } else {
+        neutBadge.textContent = 'DORMANT';
+        neutBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        neutDesc.textContent = 'No CXCL8 / TNF-α chemotaxis';
+      }
+
+      // 4. Epithelial ISGs
+      setStatusCard(
+        'status-epi',
+        'desc-epi',
+        has('epi_isgs'),
+        'SHIELDED',
+        'IFN-β → ISGF3 → MxA/OAS',
+        'VULNERABLE',
+        'No paracrine IFN-β shield'
+      );
+
+      // 5. NK IFN-γ Loop
+      setStatusCard(
+        'status-nk',
+        'desc-nk',
+        has('nk_ifng_sec'),
+        'ACTIVE',
+        has('sec_il12') && il1Secreted ? 'IL-12 + IL-18 → IFN-γ return' : (il1Secreted ? 'IL-18 → NK IFN-γ feedback' : 'IL-12 → NK IFN-γ feedback'),
+        'INACTIVE',
+        'Starved of IL-12 / IL-18'
+      );
+
+      // 6. CD4+ T Cell Polarization
+      const th1 = has('tc_th1');
+      const th17 = has('tc_th17');
+      const tcBadge = document.getElementById('status-tcell');
+      const tcDesc = document.getElementById('desc-tcell');
+      if (th1 && th17) {
+        tcBadge.textContent = 'Th1 + Th17';
+        tcBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        tcDesc.textContent = 'T-bet (IFN-γ) & RORγt (IL-17A)';
+      } else if (th1) {
+        tcBadge.textContent = 'Th1 ONLY';
+        tcBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+        tcDesc.textContent = 'IL-12 → STAT4 / T-bet active';
+      } else if (th17) {
+        tcBadge.textContent = 'Th17 ONLY';
+        tcBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        tcDesc.textContent = 'IL-23/6/1β → RORγt active';
+      } else {
+        tcBadge.textContent = 'NAIVE (Th0)';
+        tcBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        tcDesc.textContent = 'No polarizing cytokines';
+      }
+    }
+
+    function setStatusCard(badgeId, descId, isActive, onLabel, onText, offLabel, offText) {
+      const badge = document.getElementById(badgeId);
+      const desc = document.getElementById(descId);
+      if (isActive) {
+        badge.textContent = onLabel;
+        badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        desc.textContent = onText;
+      } else {
+        badge.textContent = offLabel;
+        badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        desc.textContent = offText;
+      }
+    }
+
+    function renderInspectorDrawer() {
+      const drawer = document.getElementById('inspector-drawer');
+      const node = nodeMap.get(appState.selectedNodeId) || PATHWAY_DATA.nodes[0];
+      const { activeNodes } = computeSignalPropagation();
+
+      const isKO = appState.knockedOutIds.has(node.id);
+      const isHidden = isNodeHidden(node);
+      const isActive = activeNodes.has(node.id) && !isKO && !isHidden;
+
+      const upstream = PATHWAY_DATA.edges.filter(e => e.target === node.id).map(e => nodeMap.get(e.source));
+      const downstream = PATHWAY_DATA.edges.filter(e => e.source === node.id).map(e => nodeMap.get(e.target));
+
+      const pMeta = PATHWAY_META[node.pathway] || {
+        label: 'Shared Convergence / Responder Hub',
+        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+      };
+
+      const statePill = isHidden
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">PATHWAY HIDDEN</span>`
+        : isKO
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">KO / INHIBITED</span>`
+          : isActive
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">● SIGNAL ACTIVE</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">○ UPSTREAM STARVED</span>`;
+
+      drawer.innerHTML = `
+        <div class="space-y-2 pb-3 border-b border-slate-800">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${pMeta.badgeClass}">
+              ${pMeta.label}
+            </span>
+            ${statePill}
+          </div>
+
+          <div>
+            <h3 class="text-base font-bold text-white leading-snug">${node.name}</h3>
+            <p class="text-xs text-slate-400">${node.cellType} • ${node.compartment}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="focusCameraOnNode('${node.id}')"
+              class="py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/45 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <span>Focus Camera</span>
+            </button>
+
+            <button onclick="toggleNodeKnockout('${node.id}')"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition border ${
+                isKO
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-lg shadow-emerald-600/20'
+                  : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border-rose-500/45'
+              }">
+              <span>${isKO ? 'Restore WT' : 'Knock Out'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Biochemical Event / PTM</div>
+          <div class="text-xs font-semibold text-amber-300 mt-0.5">${node.ptm}</div>
+        </div>
+
+        <div class="space-y-1">
+          <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Molecular Mechanism</h4>
+          <p class="text-xs text-slate-300 leading-relaxed bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/90">
+            ${node.mechanism}
+          </p>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-indigo-950/45 border border-indigo-500/30 space-y-1">
+          <h4 class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Pathway Crosstalk &amp; Tissue Impact</h4>
+          <p class="text-xs text-indigo-100/90 leading-relaxed">
+            ${node.crosstalkRole}
+          </p>
+        </div>
+
+        <div class="space-y-2 pt-0.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Upstream Inputs (${upstream.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${
+                upstream.length
+                  ? upstream.map(u => `<button onclick="selectNode3D('${u.id}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">← ${u.shortLabel}</button>`).join('')
+                  : '<span class="text-xs text-slate-500 italic">Primary microbial PAMP / DAMP trigger</span>'
+              }
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Downstream Targets (${downstream.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${
+                downstream.length
+                  ? downstream.map(d => `<button onclick="selectNode3D('${d.id}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">${d.shortLabel} →</button>`).join('')
+                  : '<span class="text-xs text-slate-500 italic">Terminal tissue effector output</span>'
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 7. ANTI-CLUTTER PATHWAY FILTER UI (WITH SMART NLRP3 SOLO) & CAMERA FOCUS
+     * ============================================================================
+     */
+    function renderPathwayFilterPanel() {
+      const containerEl = document.getElementById('pathway-filter-rows');
+      const keys = ['tlr4', 'dectin1', 'nlrp3', 'cgas', 'rigi'];
+
+      containerEl.innerHTML = keys.map(k => {
+        const meta = PATHWAY_META[k];
+        const mode = appState.pathwayVisibility[k];
+
+        const btnClass = (targetMode) => {
+          if (mode === targetMode) {
+            if (targetMode === 'show') return 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-600 text-white';
+            if (targetMode === 'ghost') return 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white';
+            return 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-200';
+          }
+          return 'px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white';
+        };
+
+        return `
+          <div class="flex items-center justify-between gap-1.5 py-1 px-1.5 rounded-xl bg-slate-900/90 border border-slate-800/80">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full ${meta.dotClass} shrink-0"></span>
+              <span class="text-[11px] font-semibold text-slate-200 truncate">${meta.label}</span>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <div class="inline-flex bg-slate-950 rounded-lg p-0.5 border border-slate-800">
+                <button onclick="setPathwayMode('${k}', 'show')" class="${btnClass('show')}">Show</button>
+                <button onclick="setPathwayMode('${k}', 'ghost')" class="${btnClass('ghost')}">Ghost</button>
+                <button onclick="setPathwayMode('${k}', 'hide')" class="${btnClass('hide')}">Hide</button>
+              </div>
+              <button onclick="soloPathway('${k}')" title="Isolate this PRR" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                Solo
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPathwayMode(pathwayKey, mode) {
+      appState.pathwayVisibility[pathwayKey] = mode;
+      appState.activeScenario = '';
+      updateScenarioButtons();
+      renderPathwayFilterPanel();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function soloPathway(pathwayKey) {
+      if (pathwayKey === 'nlrp3') {
+        // Smart 2-Signal Solo: Keep TLR4 as 'ghost' so Signal 1 NF-κB priming stays active!
+        appState.pathwayVisibility = {
+          tlr4: 'ghost',
+          dectin1: 'hide',
+          nlrp3: 'show',
+          cgas: 'hide',
+          rigi: 'hide'
+        };
+        appState.selectedNodeId = 'nlrp3_speck';
+      } else {
+        for (const k of Object.keys(appState.pathwayVisibility)) {
+          appState.pathwayVisibility[k] = k === pathwayKey ? 'show' : 'ghost';
+        }
+      }
+      appState.activeScenario = '';
+      updateScenarioButtons();
+      renderPathwayFilterPanel();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function setAllPathwaysMode(mode) {
+      for (const k of Object.keys(appState.pathwayVisibility)) {
+        appState.pathwayVisibility[k] = mode;
+      }
+      appState.activeScenario = mode === 'show' ? 'all' : '';
+      updateScenarioButtons();
+      renderPathwayFilterPanel();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function applyScenario(scenario) {
+      appState.activeScenario = scenario;
+      if (scenario === 'all') {
+        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'show', nlrp3: 'show', cgas: 'show', rigi: 'show' };
+      } else if (scenario === 'nlrp3') {
+        appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.selectedNodeId = 'nlrp3_speck';
+        flyToCamera('nlrp3');
+      } else if (scenario === 'bacterial') {
+        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.selectedNodeId = 'tlr4_surf';
+      } else if (scenario === 'fungal') {
+        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'show', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.selectedNodeId = 'dectin1';
+      } else if (scenario === 'viral') {
+        appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'ghost', cgas: 'show', rigi: 'show' };
+        appState.selectedNodeId = 'cgas';
+      }
+
+      updateScenarioButtons();
+      renderPathwayFilterPanel();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function updateScenarioButtons() {
+      ['all', 'nlrp3', 'bacterial', 'fungal', 'viral'].forEach(s => {
+        const btn = document.getElementById(`scen-${s}`);
+        if (!btn) return;
+        if (appState.activeScenario === s) {
+          btn.className = s === 'nlrp3'
+            ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 text-white transition'
+            : 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition';
+        } else {
+          btn.className = s === 'nlrp3'
+            ? 'px-2 py-1 rounded-lg text-[11px] font-medium text-rose-300 hover:text-white transition'
+            : 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition';
+        }
+      });
+    }
+
+    function setupInteractionEvents() {
+      let downPos = { x: 0, y: 0 };
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        downPos = { x: e.clientX, y: e.clientY };
+      });
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        let foundId = null;
+        for (const hit of hits) {
+          const nid = hit.object.userData.nodeId;
+          const n = nodeMap.get(nid);
+          if (n && !isNodeHidden(n)) {
+            foundId = nid;
+            break;
+          }
+        }
+        if (foundId !== appState.hoveredNodeId) {
+          appState.hoveredNodeId = foundId;
+          renderer.domElement.style.cursor = foundId ? 'pointer' : 'grab';
+          sync3DVisualState();
+        }
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (dist > 6) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        for (const hit of hits) {
+          const nodeId = hit.object.userData.nodeId;
+          const node = nodeMap.get(nodeId);
+          if (node && !isNodeHidden(node)) {
+            handleNodeClick(nodeId);
+            break;
+          }
+        }
+      });
+
+      // Double-click any 3D protein/receptor to smoothly focus OrbitControls target & camera onto it!
+      renderer.domElement.addEventListener('dblclick', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        for (const hit of hits) {
+          const nodeId = hit.object.userData.nodeId;
+          const node = nodeMap.get(nodeId);
+          if (node && !isNodeHidden(node)) {
+            selectNode3D(nodeId);
+            focusCameraOnNode(nodeId);
+            break;
+          }
+        }
+      });
+
+      // WASD / Arrow panning + R reset shortcut
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (k === 'r') {
+          flyToCamera('overview');
+          return;
+        }
+        keysPressed.add(k);
+      });
+      window.addEventListener('keyup', (e) => {
+        keysPressed.delete(e.key.toLowerCase());
+      });
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    /**
+     * Smoothly flies both camera.position AND controls.target onto any specific 3D node
+     */
+    function focusCameraOnNode(nodeId) {
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+
+      const nodePos = new THREE.Vector3(...node.pos);
+      const radialOut = nodePos.length() > 0.5
+        ? nodePos.clone().normalize()
+        : new THREE.Vector3(0, 0.3, 1).normalize();
+
+      // Offset camera 9.5 units outward along radial vector + slight elevation
+      const desiredCamPos = nodePos.clone()
+        .addScaledVector(radialOut, 9.5)
+        .add(new THREE.Vector3(0, 2.2, 2.5));
+
+      cameraAnim.targetLook.copy(nodePos);
+      cameraAnim.targetPos.copy(desiredCamPos);
+      cameraAnim.active = true;
+    }
+
+    function handleNodeClick(nodeId) {
+      if (appState.koClickMode) {
+        toggleNodeKnockout(nodeId);
+      } else {
+        selectNode3D(nodeId);
+      }
+    }
+
+    function selectNode3D(nodeId) {
+      appState.selectedNodeId = nodeId;
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function toggleNodeKnockout(nodeId) {
+      if (appState.knockedOutIds.has(nodeId)) {
+        appState.knockedOutIds.delete(nodeId);
+      } else {
+        appState.knockedOutIds.add(nodeId);
+      }
+      appState.selectedNodeId = nodeId;
+      appState.activePreset = '';
+      updatePerturbationButtons();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function applyPerturbationPreset(preset) {
+      appState.knockedOutIds.clear();
+      appState.activePreset = preset;
+
+      const map = {
+        unprimed: 'gene_nlrp3_prime',
+        mcc950: 'nlrp3_speck',
+        vx765: 'caspase1',
+        gsdmd: 'gsdmd_pore',
+        myd88: 'myd88',
+        card9: 'card9_cbm',
+        sting: 'golgi_sting',
+        mavs: 'mito_mavs',
+        tnfr1: 'ec_tnfr1',
+        ifnar1: 'epi_ifnar',
+        jak: 'epi_jak_isgf3'
+      };
+
+      if (map[preset]) {
+        appState.knockedOutIds.add(map[preset]);
+        appState.selectedNodeId = map[preset];
+      } else {
+        appState.selectedNodeId = 'nlrp3_speck';
+      }
+
+      updatePerturbationButtons();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
+    function updatePerturbationButtons() {
+      ['wt', 'unprimed', 'mcc950', 'vx765', 'gsdmd', 'myd88', 'card9', 'sting', 'mavs', 'tnfr1', 'ifnar1', 'jak'].forEach(p => {
+        const btn = document.getElementById(`preset-${p}`);
+        if (!btn) return;
+        if (appState.activePreset === p) {
+          btn.className = p === 'wt'
+            ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition'
+            : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-rose-600 text-white transition';
+        } else {
+          btn.className = 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition';
+        }
+      });
+    }
+
+    function flyToCamera(presetKey) {
+      const target = CAMERA_PRESETS[presetKey];
+      if (!target) return;
+
+      appState.activeCameraPreset = presetKey;
+      cameraAnim.targetPos.copy(target.pos);
+      cameraAnim.targetLook.copy(target.look);
+      cameraAnim.active = true;
+
+      ['overview', 'membrane', 'nlrp3', 'organelles', 'nucleus', 'vascular', 'lymphoid', 'epithelial'].forEach(k => {
+        const btn = document.getElementById(`cam-${k}`);
+        if (!btn) return;
+        btn.className = k === presetKey
+          ? 'px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white transition'
+          : 'px-2 py-1 rounded-xl text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition';
+      });
+    }
+
+    function setLabelMode(mode) {
+      appState.labelMode = mode;
+      const btnKey = document.getElementById('lbl-mode-key');
+      const btnAll = document.getElementById('lbl-mode-all');
+      if (mode === 'key') {
+        btnKey.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition';
+        btnAll.className = 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition';
+      } else {
+        btnAll.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition';
+        btnKey.className = 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition';
+      }
+      sync3DVisualState();
+    }
+
+    function togglePulse() {
+      appState.pulseEnabled = !appState.pulseEnabled;
+      const btn = document.getElementById('btn-pulse');
+      const dot = document.getElementById('pulse-dot');
+      if (appState.pulseEnabled) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/35 hover:bg-teal-500/25 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white transition';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+      }
+      sync3DVisualState();
+    }
+
+    function toggleKnockoutMode() {
+      appState.koClickMode = !appState.koClickMode;
+      const btn = document.getElementById('btn-ko-mode');
+      const lbl = document.getElementById('ko-mode-label');
+      if (appState.koClickMode) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-600 text-white border border-rose-500 shadow-lg shadow-rose-600/25 transition';
+        lbl.textContent = 'KO Click: ON';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-rose-500/60 hover:text-rose-300 transition';
+        lbl.textContent = 'KO Click: Off';
+      }
+    }
+
+    function onWindowResize() {
+      if (!renderer || !camera || !labelRenderer) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      labelRenderer.setSize(width, height);
+    }
+
+    // Expose global handlers for inline HTML onclick attributes
+    Object.assign(window, {
+      applyScenario,
+      setLabelMode,
+      togglePulse,
+      toggleKnockoutMode,
+      flyToCamera,
+      setAllPathwaysMode,
+      setPathwayMode,
+      soloPathway,
+      applyPerturbationPreset,
+      selectNode3D,
+      toggleNodeKnockout,
+      focusCameraOnNode
+    });
+
+    /**
+     * ============================================================================
+     * 8. MAIN WEBGL + CSS2D ANIMATION LOOP
+     * ============================================================================
+     */
+    const clock = new THREE.Clock();
+
+    function applyKeyboardPanning(delta) {
+      if (keysPressed.size === 0) return;
+      const panSpeed = 24 * delta;
+      const right = new THREE.Vector3();
+      const up = new THREE.Vector3();
+      camera.matrix.extractBasis(right, up, new THREE.Vector3());
+
+      const offset = new THREE.Vector3();
+      if (keysPressed.has('w') || keysPressed.has('arrowup')) offset.addScaledVector(up, panSpeed);
+      if (keysPressed.has('s') || keysPressed.has('arrowdown')) offset.addScaledVector(up, -panSpeed);
+      if (keysPressed.has('d') || keysPressed.has('arrowright')) offset.addScaledVector(right, panSpeed);
+      if (keysPressed.has('a') || keysPressed.has('arrowleft')) offset.addScaledVector(right, -panSpeed);
+
+      if (offset.lengthSq() > 0) {
+        cameraAnim.active = false;
+        camera.position.add(offset);
+        controls.target.add(offset);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      applyKeyboardPanning(delta);
+
+      if (cameraAnim.active) {
+        camera.position.lerp(cameraAnim.targetPos, 0.075);
+        controls.target.lerp(cameraAnim.targetLook, 0.075);
+        if (
+          camera.position.distanceTo(cameraAnim.targetPos) < 0.08 &&
+          controls.target.distanceTo(cameraAnim.targetLook) < 0.08
+        ) {
+          cameraAnim.active = false;
+        }
+      }
+
+      // Rotate ASC Speck Wheel dramatically when active
+      if (ascSpeckWheelGroup && ascSpeckWheelGroup.visible) {
+        ascSpeckWheelGroup.rotation.z = elapsed * 1.8;
+        const pulseScale = 1 + Math.sin(elapsed * 4.2) * 0.1;
+        ascSpeckWheelGroup.scale.set(pulseScale, pulseScale, pulseScale);
+      }
+
+      // Animate K+ Efflux particles exiting outward along the local +Y radial axis of P2X7
+      for (const kItem of kEffluxParticles) {
+        if (!kItem.mesh.visible) continue;
+        const t = (elapsed * 0.75 + kItem.offset) % 1;
+        kItem.mesh.position.set(
+          Math.sin(t * Math.PI * 2 + kItem.offset * 6) * 0.35,
+          0.4 + t * 2.2,
+          Math.cos(t * Math.PI * 2 + kItem.offset * 6) * 0.35
+        );
+        kItem.mesh.material.opacity = 1 - t;
+      }
+
+      // Pulse N-GSDMD Pyroptotic Pore Ring
+      if (gsdmdPoreGroup && gsdmdPoreGroup.visible) {
+        const s = 1 + Math.sin(elapsed * 4.5) * 0.12;
+        gsdmdPoreGroup.scale.set(s, 1, s);
+      }
+
+      for (const [nodeId, entry] of nodeMeshes.entries()) {
+        if (!entry.group.visible) continue;
+        if (appState.knockedOutIds.has(nodeId)) {
+          entry.koRing.rotation.z = elapsed * 1.5;
+        } else if (!nodeMap.get(nodeId).membraneAnchor) {
+          entry.coreMesh.rotation.y = Math.sin(elapsed * 0.7 + entry.group.position.x) * 0.22;
+        }
+        entry.selRing.lookAt(camera.position);
+      }
+
+      if (icamHaloMesh && icamHaloMesh.visible) {
+        const s = 1 + Math.sin(elapsed * 3.2) * 0.14;
+        icamHaloMesh.scale.set(s, s, s);
+      }
+      if (epiShieldMesh && epiShieldMesh.visible) {
+        epiShieldMesh.rotation.y = elapsed * 0.5;
+      }
+      if (m1HaloMesh && m1HaloMesh.visible) {
+        const s = 1 + Math.cos(elapsed * 3.0) * 0.14;
+        m1HaloMesh.scale.set(s, s, s);
+      }
+      if (neutHaloMesh && neutHaloMesh.visible) {
+        const s = 1 + Math.sin(elapsed * 3.5) * 0.14;
+        neutHaloMesh.scale.set(s, s, s);
+      }
+
+      if (appState.pulseEnabled) {
+        for (const obj of edgeObjects.values()) {
+          const isExtracellular = obj.edge.type === 'paracrine' || obj.edge.type === 'feedback';
+          const speed = isExtracellular ? 0.28 : (obj.edge.pathway === 'nlrp3' ? 0.52 : 0.44);
+          for (const p of obj.pulses) {
+            if (!p.mesh.visible) continue;
+            const t = (elapsed * speed + p.offset) % 1;
+            const pt = obj.curve.getPointAt(t);
+            if (isExtracellular) {
+              pt.y += Math.sin(elapsed * 2.8 + p.wobblePhase) * 0.2;
+              pt.z += Math.cos(elapsed * 2.5 + p.wobblePhase) * 0.2;
+            }
+            p.mesh.position.copy(pt);
+          }
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', () => {
+      initThreeScene();
+      renderPathwayFilterPanel();
+      sync3DVisualState();
+      renderInspectorDrawer();
+      animate();
+    });
+  </script>
+</body>
+</html>
