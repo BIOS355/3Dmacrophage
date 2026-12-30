@@ -1751,6 +1751,7 @@
     };
 
     const nodeMap = new Map(PATHWAY_DATA.nodes.map(n => [n.id, n]));
+    let visibleNodeCache = new Set(PATHWAY_DATA.nodes.map(n => n.id));
 
     function validateGraphIntegrity() {
       const validEdges = [];
@@ -1764,9 +1765,35 @@
       PATHWAY_DATA.edges = validEdges;
     }
 
+    // Recompute which nodes are visible: PRR-specific nodes follow their pathway toggle,
+    // while 'shared' hubs/responders are only shown if at least one visible upstream path leads to them.
+    function recomputeVisibleNodes() {
+      const visible = new Set();
+      for (const node of PATHWAY_DATA.nodes) {
+        if (node.pathway !== 'shared' && appState.pathwayVisibility[node.pathway] !== 'hide') {
+          visible.add(node.id);
+        }
+      }
+
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const edge of PATHWAY_DATA.edges) {
+          const tgt = nodeMap.get(edge.target);
+          if (tgt && tgt.pathway === 'shared' && !visible.has(tgt.id) && visible.has(edge.source)) {
+            visible.add(tgt.id);
+            changed = true;
+          }
+        }
+      }
+
+      visibleNodeCache = visible;
+      return visible;
+    }
+
     function isNodeHidden(node) {
-      if (!node || node.pathway === 'shared') return false;
-      return appState.pathwayVisibility[node.pathway] === 'hide';
+      if (!node) return true;
+      return !visibleNodeCache.has(node.id);
     }
 
     function isNodeGhosted(node) {
@@ -1775,6 +1802,7 @@
     }
 
     function computeSignalPropagation() {
+      recomputeVisibleNodes();
       const activeNodes = new Set();
       const activeEdges = new Set();
 
@@ -1786,12 +1814,18 @@
       ];
 
       for (const stim of signal1Stimuli) {
-        if (nodeMap.has(stim.id) && appState.pathwayVisibility[stim.pathway] !== 'hide' && !appState.knockedOutIds.has(stim.id)) {
+        const isShown = appState.pathwayVisibility[stim.pathway] === 'show';
+        const isNlrp3PrimingGhost =
+          stim.pathway === 'tlr4' &&
+          appState.pathwayVisibility.nlrp3 === 'show' &&
+          appState.pathwayVisibility.tlr4 === 'ghost';
+
+        if (nodeMap.has(stim.id) && (isShown || isNlrp3PrimingGhost) && !appState.knockedOutIds.has(stim.id)) {
           activeNodes.add(stim.id);
         }
       }
 
-      if (appState.signal2Active && appState.pathwayVisibility.nlrp3 !== 'hide') {
+      if (appState.signal2Active && appState.pathwayVisibility.nlrp3 === 'show') {
         for (const sig2Id of ['atp_damp', 'mt_ros']) {
           if (nodeMap.has(sig2Id) && !appState.knockedOutIds.has(sig2Id)) {
             activeNodes.add(sig2Id);
@@ -3132,7 +3166,7 @@
         appState.selectedNodeId = 'nlrp3_speck';
       } else {
         for (const k of Object.keys(appState.pathwayVisibility)) {
-          appState.pathwayVisibility[k] = k === pathwayKey ? 'show' : 'ghost';
+          appState.pathwayVisibility[k] = k === pathwayKey ? 'show' : 'hide';
         }
       }
       appState.activeScenario = '';
