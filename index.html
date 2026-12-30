@@ -13,8 +13,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -138,11 +138,12 @@
     <!-- Infection Scenario Presets + Global Controls -->
     <div class="flex flex-wrap items-center gap-1.5">
       <div class="hidden md:inline-flex items-center gap-1 bg-slate-900/90 p-0.5 rounded-lg border border-slate-800">
-        <button onclick="applyScenario('all')" id="top-scen-all" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition">All 5 PRRs</button>
-        <button onclick="applyScenario('bacterial')" id="top-scen-bacterial" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-amber-300 transition">Gram-Neg TLR4</button>
-        <button onclick="applyScenario('fungal')" id="top-scen-fungal" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-emerald-300 transition">Fungal Dectin-1</button>
-        <button onclick="applyScenario('nlrp3')" id="top-scen-nlrp3" class="px-2 py-1 rounded-md text-[10px] font-medium text-rose-300 hover:bg-slate-800 transition">NLRP3 2-Signal</button>
-        <button onclick="applyScenario('viral')" id="top-scen-viral" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-violet-300 transition">Viral cGAS+RIG-I</button>
+        <button onclick="applyScenario('all')" id="top-scen-all" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition">All PAMPs (Primed)</button>
+        <button onclick="applyScenario('bacterial')" id="top-scen-bacterial" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-amber-300 transition">Gram-Neg (LPS)</button>
+        <button onclick="applyScenario('fungal')" id="top-scen-fungal" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-emerald-300 transition">Fungal (β-Glucan)</button>
+        <button onclick="applyScenario('nlrp3')" id="top-scen-nlrp3" class="px-2 py-1 rounded-md text-[10px] font-medium text-rose-300 hover:bg-slate-800 transition">NLRP3 (LPS + ATP)</button>
+        <button onclick="applyScenario('atp_only')" id="top-scen-atp_only" class="px-2 py-1 rounded-md text-[10px] font-medium text-amber-300 hover:bg-slate-800 transition">ATP Only (No Priming)</button>
+        <button onclick="applyScenario('viral')" id="top-scen-viral" class="px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-violet-300 transition">Viral (DNA/RNA)</button>
       </div>
 
       <!-- Label Density Toggle -->
@@ -216,28 +217,47 @@
           <span class="accordion-chevron text-slate-400 text-[10px]">▼</span>
         </summary>
         <div class="grid grid-cols-2 gap-1 mt-2">
-          <button onclick="applyScenario('all')" id="scen-all" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition">All 5 PRRs</button>
-          <button onclick="applyScenario('bacterial')" id="scen-bacterial" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-amber-500/50 transition">Gram-Neg TLR4</button>
-          <button onclick="applyScenario('fungal')" id="scen-fungal" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">Fungal Dectin-1</button>
-          <button onclick="applyScenario('nlrp3')" id="scen-nlrp3" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-rose-300 border border-slate-800 hover:border-rose-500/50 transition">NLRP3 2-Signal</button>
-          <button onclick="applyScenario('viral')" id="scen-viral" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-violet-500/50 transition">Viral cGAS+RIG-I</button>
+          <button onclick="applyScenario('all')" id="scen-all" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition">All PAMPs (Primed Only)</button>
+          <button onclick="applyScenario('bacterial')" id="scen-bacterial" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-amber-500/50 transition">Gram-Neg (LPS)</button>
+          <button onclick="applyScenario('fungal')" id="scen-fungal" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">Fungal (β-Glucan)</button>
+          <button onclick="applyScenario('nlrp3')" id="scen-nlrp3" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-rose-300 border border-slate-800 hover:border-rose-500/50 transition">NLRP3 (LPS + ATP)</button>
+          <button onclick="applyScenario('atp_only')" id="scen-atp_only" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/50 transition">ATP Only (No Priming)</button>
+          <button onclick="applyScenario('viral')" id="scen-viral" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-violet-500/50 transition">Viral (DNA / RNA)</button>
         </div>
       </details>
 
-      <!-- SUBSECTION 2: PRR VISIBILITY FILTERS (SHOW | GHOST | HIDE + SOLO) -->
+      <!-- SUBSECTION 2: STIMULI & PATHWAY VISIBILITY (SHOW | GHOST | HIDE + SIGNAL 2 TOGGLE) -->
       <details open class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2">
         <summary class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300">
-          <span>PRR Visibility (Show / Ghost / Hide)</span>
+          <span>Stimuli &amp; Pathway Visibility</span>
           <span class="accordion-chevron text-slate-400 text-[10px]">▼</span>
         </summary>
         <div class="mt-2 space-y-1.5">
+          <!-- Dedicated Signal 2: ATP / K+ Efflux Switch -->
+          <div class="p-2 rounded-lg bg-slate-950 border border-rose-500/35 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-rose-200 flex items-center gap-1">
+                <span>⚡ Signal 2: ATP / K⁺ Efflux</span>
+              </div>
+              <div id="sig2-subtext" class="text-[9px] text-slate-400 truncate">OFF — Priming only (no IL-1β/18)</div>
+            </div>
+            <button
+              id="btn-signal2-toggle"
+              onclick="toggleSignal2()"
+              aria-pressed="false"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-slate-800 text-slate-300 border border-slate-700 hover:border-rose-500/60 shrink-0 transition"
+            >
+              OFF
+            </button>
+          </div>
+
           <div class="flex justify-end">
             <button onclick="setAllPathwaysMode('show')" class="text-[9px] font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 transition">
               Show All 5 PRRs
             </button>
           </div>
           <div id="pathway-filter-rows" class="space-y-1.5"></div>
-          <div id="nlrp3-status-banner" class="hidden mt-1.5 px-2 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-[9.5px] text-rose-200 leading-snug"></div>
+          <div id="nlrp3-status-banner" class="px-2 py-1.5 rounded-lg bg-amber-950/60 border border-amber-500/40 text-[9.5px] text-amber-200 leading-snug"></div>
         </div>
       </details>
 
@@ -1616,8 +1636,9 @@
      * ============================================================================
      */
     const appState = {
-      selectedNodeId: 'nlrp3_speck',
+      selectedNodeId: null,
       hoveredNodeId: null,
+      signal2Active: false,
       knockedOutIds: new Set(),
       pathwayVisibility: {
         tlr4: 'show',
@@ -1666,18 +1687,26 @@
       const activeNodes = new Set();
       const activeEdges = new Set();
 
-      const rootStimuli = [
+      // Signal 1 PAMP root stimuli (active unless pathway is hidden or knocked out)
+      const signal1Stimuli = [
         { id: 'lps', pathway: 'tlr4' },
         { id: 'beta_glucan', pathway: 'dectin1' },
-        { id: 'atp_damp', pathway: 'nlrp3' },
-        { id: 'mt_ros', pathway: 'nlrp3' },
         { id: 'cytosolic_dsdna', pathway: 'cgas' },
         { id: 'viral_dsrna', pathway: 'rigi' }
       ];
 
-      for (const stim of rootStimuli) {
+      for (const stim of signal1Stimuli) {
         if (nodeMap.has(stim.id) && appState.pathwayVisibility[stim.pathway] !== 'hide' && !appState.knockedOutIds.has(stim.id)) {
           activeNodes.add(stim.id);
+        }
+      }
+
+      // Signal 2 NLRP3 triggers ONLY fire when signal2Active === true AND nlrp3 pathway is not hidden
+      if (appState.signal2Active && appState.pathwayVisibility.nlrp3 !== 'hide') {
+        for (const sig2Id of ['atp_damp', 'mt_ros']) {
+          if (nodeMap.has(sig2Id) && !appState.knockedOutIds.has(sig2Id)) {
+            activeNodes.add(sig2Id);
+          }
         }
       }
 
@@ -1697,10 +1726,10 @@
             if (!activeNodes.has('cd14') || !activeNodes.has('tlr4_surf')) continue;
           }
 
-          // Gate 2: NLRP3-NEK7-ASC Speck requires Signal 1 (cytosolic_pro_il1) AND Signal 2 (p2x7_kefflux OR mt_ros)
+          // Gate 2: NLRP3-NEK7-ASC Speck strictly requires Signal 1 (cytosolic_pro_il1) AND Signal 2 (p2x7_kefflux OR mt_ros)
           if (edge.target === 'nlrp3_speck') {
             const hasSignal1 = activeNodes.has('cytosolic_pro_il1');
-            const hasSignal2 = activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros');
+            const hasSignal2 = appState.signal2Active && (activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros'));
             if (!hasSignal1 || !hasSignal2) continue;
           }
 
@@ -2484,10 +2513,12 @@
           mat.opacity = 0.96;
           entry.koRing.material.opacity = 0;
 
-          const baseHex = getPathwayHex(node.pathway);
+          // Distinct Primed-Only visual state (warm amber) when Signal 1 primed the pool but Signal 2 is OFF
+          const isPrimedAwaitingSig2 = (node.id === 'gene_nlrp3_prime' || node.id === 'cytosolic_pro_il1') && !appState.signal2Active;
+          const baseHex = isPrimedAwaitingSig2 ? 0xf59e0b : getPathwayHex(node.pathway);
           mat.color.setHex(baseHex);
           mat.emissive.setHex(baseHex);
-          mat.emissiveIntensity = node.pathway === 'nlrp3' ? 0.48 : 0.35;
+          mat.emissiveIntensity = node.pathway === 'nlrp3' ? (isPrimedAwaitingSig2 ? 0.34 : 0.5) : 0.35;
         }
 
         entry.selRing.material.opacity = isSelected ? 0.95 : (isHovered ? 0.55 : 0);
@@ -2553,22 +2584,28 @@
       const banner = document.getElementById('nlrp3-status-banner');
       if (!banner) return;
 
-      const isNlrp3Focused = appState.pathwayVisibility.nlrp3 === 'show' &&
-        (appState.pathwayVisibility.tlr4 === 'ghost' || appState.activeScenario === 'nlrp3');
-
-      if (isNlrp3Focused) {
-        banner.classList.remove('hidden');
-        const sig1 = activeNodes.has('cytosolic_pro_il1');
-        const sig2 = activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros');
-        if (sig1 && sig2) {
-          banner.innerHTML = `<span class="font-bold text-rose-300">2-Signal Active:</span> Signal 1 Priming (Ghosted) + Signal 2 K⁺ Efflux → Caspase-1 &amp; N-GSDMD Pore Secretion`;
-        } else if (!sig1) {
-          banner.innerHTML = `<span class="font-bold text-amber-300">Blocked (Unprimed):</span> Signal 1 NF-κB priming is off — no pro-IL-1β or NLRP3 synthesized!`;
-        } else {
-          banner.innerHTML = `<span class="font-bold text-amber-300">Primed Only:</span> Awaiting Signal 2 (P2X7 / K⁺ efflux) to assemble ASC speck.`;
-        }
-      } else {
+      const nlrp3Hidden = appState.pathwayVisibility.nlrp3 === 'hide';
+      if (nlrp3Hidden) {
         banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const sig1 = activeNodes.has('cytosolic_pro_il1');
+      const sig2 = appState.signal2Active && (activeNodes.has('p2x7_kefflux') || activeNodes.has('mt_ros'));
+
+      if (sig1 && sig2) {
+        banner.className = 'px-2 py-1.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-[9.5px] text-rose-200 leading-snug';
+        banner.innerHTML = `<span class="font-bold text-rose-300">NLRP3 2-Signal ACTIVE:</span> Signal 1 Primed Pool + Signal 2 K⁺ Efflux → ASC Speck, Caspase-1 &amp; GSDMD Pore Secretion.`;
+      } else if (sig1 && !sig2) {
+        banner.className = 'px-2 py-1.5 rounded-lg bg-amber-950/65 border border-amber-500/40 text-[9.5px] text-amber-200 leading-snug';
+        banner.innerHTML = `<span class="font-bold text-amber-300">PRIMED (Awaiting Signal 2):</span> NF-κB synthesized pro-IL-1β &amp; NLRP3, but ASC speck &amp; Caspase-1 stay INACTIVE until ATP / K⁺ efflux is toggled ON.`;
+      } else if (!sig1 && sig2) {
+        banner.className = 'px-2 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-[9.5px] text-rose-200 leading-snug';
+        banner.innerHTML = `<span class="font-bold text-rose-300">BLOCKED (No Signal 1 Priming):</span> ATP opened P2X7 / K⁺ efflux, but unprimed MΦ lacks pro-IL-1β &amp; NLRP3!`;
+      } else {
+        banner.className = 'px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-700 text-[9.5px] text-slate-400 leading-snug';
+        banner.innerHTML = `<span class="font-bold text-slate-300">NLRP3 DORMANT:</span> Requires both Signal 1 (NF-κB priming) and Signal 2 (ATP / K⁺ efflux).`;
       }
     }
 
@@ -2632,6 +2669,7 @@
 
       // 1. Macrophage M1 & IL-1b/18
       const il1Secreted = has('sec_il1b_18');
+      const nlrp3Primed = has('cytosolic_pro_il1');
       const m1Licensed = has('mf_stat1_m1');
       const mfBadge = document.getElementById('status-mf-m1');
       const mfDesc = document.getElementById('desc-mf-m1');
@@ -2643,6 +2681,10 @@
         mfBadge.textContent = 'IL-1β/18 OUT';
         mfBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
         mfDesc.textContent = 'NLRP3 pyroptotic release active';
+      } else if (m1Licensed && nlrp3Primed) {
+        mfBadge.textContent = 'PRIMED (NO SIG 2)';
+        mfBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        mfDesc.textContent = 'M1 active; pro-IL-1β awaits ATP';
       } else if (m1Licensed) {
         mfBadge.textContent = 'NO IL-1β/18';
         mfBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-amber-500/20 text-amber-300 border border-amber-500/40';
@@ -2756,12 +2798,30 @@
 
     function renderInspectorDrawer() {
       const drawer = document.getElementById('inspector-drawer');
-      const node = nodeMap.get(appState.selectedNodeId) || PATHWAY_DATA.nodes[0];
+      if (!appState.selectedNodeId || !nodeMap.has(appState.selectedNodeId)) {
+        drawer.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2 text-center">
+            <div class="text-[11px] font-semibold text-slate-200">No Node Selected</div>
+            <p class="text-[10px] text-slate-400 leading-relaxed">
+              Click any 3D protein, organelle complex, or cytokine in the scene to inspect its post-translational modifications, mechanism, and knockout phenotype.
+            </p>
+            <div class="pt-1 flex flex-wrap justify-center gap-1">
+              <button onclick="selectNode3D('tlr4_surf', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition">TLR4 / MD-2</button>
+              <button onclick="selectNode3D('card9_cbm', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition">CARD9 Complex</button>
+              <button onclick="selectNode3D('nlrp3_speck', false)" class="px-2 py-1 rounded-lg text-[9.5px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 transition">NLRP3 Speck</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const node = nodeMap.get(appState.selectedNodeId);
       const { activeNodes } = computeSignalPropagation();
 
       const isKO = appState.knockedOutIds.has(node.id);
       const isHidden = isNodeHidden(node);
       const isActive = activeNodes.has(node.id) && !isKO && !isHidden;
+      const isPrimedOnly = (node.id === 'gene_nlrp3_prime' || node.id === 'cytosolic_pro_il1') && isActive && !appState.signal2Active;
 
       const upstream = PATHWAY_DATA.edges
         .filter(e => e.target === node.id)
@@ -2777,13 +2837,28 @@
         badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
       };
 
+      let inactiveReason = '○ STARVED';
+      if (!isActive && !isKO && !isHidden) {
+        if (['nlrp3_speck', 'caspase1', 'gsdmd_pore', 'sec_il1b_18'].includes(node.id)) {
+          if (!activeNodes.has('cytosolic_pro_il1')) {
+            inactiveReason = '○ BLOCKED — Needs Signal 1 NF-κB Priming';
+          } else if (!appState.signal2Active) {
+            inactiveReason = '○ INACTIVE — Needs Signal 2 (ATP/K⁺)';
+          }
+        } else if (['atp_damp', 'p2x7_kefflux', 'mt_ros'].includes(node.id) && !appState.signal2Active) {
+          inactiveReason = '○ INACTIVE — Signal 2 OFF';
+        }
+      }
+
       const statePill = isHidden
         ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">HIDDEN</span>`
         : isKO
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">KO / INHIBITED</span>`
-          : isActive
-            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">● ACTIVE</span>`
-            : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">○ STARVED</span>`;
+          : isPrimedOnly
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">● PRIMED (Awaiting Signal 2)</span>`
+            : isActive
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">● ACTIVE</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">${inactiveReason}</span>`;
 
       drawer.innerHTML = `
         <div class="space-y-2 pb-2 border-b border-slate-800">
@@ -2947,25 +3022,63 @@
       renderInspectorDrawer();
     }
 
+    function updateSignal2UI() {
+      const btn = document.getElementById('btn-signal2-toggle');
+      const sub = document.getElementById('sig2-subtext');
+      if (!btn || !sub) return;
+      btn.setAttribute('aria-pressed', String(appState.signal2Active));
+      if (appState.signal2Active) {
+        btn.textContent = 'ON';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-rose-600 text-white border border-rose-400 shadow-md shadow-rose-600/30 shrink-0 transition';
+        sub.textContent = 'ON — P2X7 K⁺ efflux & mtROS active';
+        sub.className = 'text-[9px] text-rose-300 truncate';
+      } else {
+        btn.textContent = 'OFF';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold mono bg-slate-800 text-slate-300 border border-slate-700 hover:border-rose-500/60 shrink-0 transition';
+        sub.textContent = 'OFF — Priming only (no IL-1β/18)';
+        sub.className = 'text-[9px] text-slate-400 truncate';
+      }
+    }
+
+    function toggleSignal2(forceState) {
+      appState.signal2Active = typeof forceState === 'boolean' ? forceState : !appState.signal2Active;
+      appState.activeScenario = '';
+      updateSignal2UI();
+      updateScenarioButtons();
+      sync3DVisualState();
+      renderInspectorDrawer();
+    }
+
     function applyScenario(scenario) {
       appState.activeScenario = scenario;
       if (scenario === 'all') {
+        appState.signal2Active = false;
         appState.pathwayVisibility = { tlr4: 'show', dectin1: 'show', nlrp3: 'show', cgas: 'show', rigi: 'show' };
       } else if (scenario === 'nlrp3') {
+        appState.signal2Active = true;
         appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
         appState.selectedNodeId = 'nlrp3_speck';
         focusCameraOnNode('nlrp3_speck');
+      } else if (scenario === 'atp_only') {
+        appState.signal2Active = true;
+        appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
+        appState.selectedNodeId = 'nlrp3_speck';
+        focusCameraOnNode('nlrp3_speck');
       } else if (scenario === 'bacterial') {
+        appState.signal2Active = false;
         appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
         appState.selectedNodeId = 'tlr4_surf';
       } else if (scenario === 'fungal') {
+        appState.signal2Active = false;
         appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'show', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
         appState.selectedNodeId = 'card9_cbm';
       } else if (scenario === 'viral') {
+        appState.signal2Active = false;
         appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'ghost', cgas: 'show', rigi: 'show' };
         appState.selectedNodeId = 'cgas';
       }
 
+      updateSignal2UI();
       updateScenarioButtons();
       renderPathwayFilterPanel();
       sync3DVisualState();
@@ -2973,18 +3086,22 @@
     }
 
     function updateScenarioButtons() {
-      ['all', 'nlrp3', 'bacterial', 'fungal', 'viral'].forEach(s => {
+      ['all', 'nlrp3', 'atp_only', 'bacterial', 'fungal', 'viral'].forEach(s => {
         const leftBtn = document.getElementById(`scen-${s}`);
         if (leftBtn) {
-          const spanClass = s === 'all' ? 'col-span-2 ' : '';
+          const spanClass = (s === 'all' || s === 'viral') ? 'col-span-2 ' : '';
           if (appState.activeScenario === s) {
             leftBtn.className = spanClass + (s === 'nlrp3'
               ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-rose-600 text-white transition'
-              : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition');
+              : s === 'atp_only'
+                ? 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white transition'
+                : 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-700 text-white transition');
           } else {
             leftBtn.className = spanClass + (s === 'nlrp3'
               ? 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-rose-300 border border-slate-800 hover:border-rose-500/50 transition'
-              : 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition');
+              : s === 'atp_only'
+                ? 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/50 transition'
+                : 'px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition');
           }
         }
 
@@ -2993,11 +3110,15 @@
           if (appState.activeScenario === s) {
             topBtn.className = s === 'nlrp3'
               ? 'px-2 py-1 rounded-md text-[10px] font-semibold bg-rose-600 text-white transition'
-              : 'px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition';
+              : s === 'atp_only'
+                ? 'px-2 py-1 rounded-md text-[10px] font-semibold bg-amber-600 text-white transition'
+                : 'px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-700 text-white transition';
           } else {
             topBtn.className = s === 'nlrp3'
               ? 'px-2 py-1 rounded-md text-[10px] font-medium text-rose-300 hover:bg-slate-800 transition'
-              : 'px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-white transition';
+              : s === 'atp_only'
+                ? 'px-2 py-1 rounded-md text-[10px] font-medium text-amber-300 hover:bg-slate-800 transition'
+                : 'px-2 py-1 rounded-md text-[10px] font-medium text-slate-300 hover:text-white transition';
           }
         }
       });
@@ -3164,7 +3285,7 @@
         appState.knockedOutIds.add(targetId);
         appState.selectedNodeId = targetId;
       } else {
-        appState.selectedNodeId = 'nlrp3_speck';
+        appState.selectedNodeId = null;
       }
 
       updatePerturbationButtons();
@@ -3261,6 +3382,7 @@
       setRightPanelCollapsed,
       setBottomBarCollapsed,
       toggleZenMode,
+      toggleSignal2,
       applyScenario,
       setLabelMode,
       togglePulse,
@@ -3395,6 +3517,7 @@
         validateGraphIntegrity();
         initThreeScene();
         renderPathwayFilterPanel();
+        updateSignal2UI();
         sync3DVisualState();
         renderInspectorDrawer();
         applyDrawerVisualStates();
