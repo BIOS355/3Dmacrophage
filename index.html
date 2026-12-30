@@ -3058,12 +3058,10 @@
         appState.signal2Active = true;
         appState.pathwayVisibility = { tlr4: 'ghost', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
         appState.selectedNodeId = 'nlrp3_speck';
-        focusCameraOnNode('nlrp3_speck');
       } else if (scenario === 'atp_only') {
         appState.signal2Active = true;
         appState.pathwayVisibility = { tlr4: 'hide', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
         appState.selectedNodeId = 'nlrp3_speck';
-        focusCameraOnNode('nlrp3_speck');
       } else if (scenario === 'bacterial') {
         appState.signal2Active = false;
         appState.pathwayVisibility = { tlr4: 'show', dectin1: 'hide', nlrp3: 'show', cgas: 'hide', rigi: 'hide' };
@@ -3222,8 +3220,8 @@
         : new THREE.Vector3(0, 0.3, 1).normalize();
 
       const desiredCamPos = nodePos.clone()
-        .addScaledVector(radialOut, 9.5)
-        .add(new THREE.Vector3(0, 2.2, 2.5));
+        .addScaledVector(radialOut, 14.0)
+        .add(new THREE.Vector3(0, 2.8, 3.2));
 
       cameraAnim.targetLook.copy(nodePos);
       cameraAnim.targetPos.copy(desiredCamPos);
