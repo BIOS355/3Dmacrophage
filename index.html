@@ -242,7 +242,8 @@
           <button onclick="applyPerturbationPreset('wt')" id="preset-wt" class="col-span-2 px-2 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition">None / Wild-Type</button>
           <button onclick="applyPerturbationPreset('myd88')" id="preset-myd88" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MΦ MyD88⁻/⁻</button>
           <button onclick="applyPerturbationPreset('cd14')" id="preset-cd14" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Block CD14 Endo.</button>
-          <button onclick="applyPerturbationPreset('card9')" id="preset-card9" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MΦ CARD9⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('card9')" id="preset-card9" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Dectin-1 CARD9⁻/⁻</button>
+          <button onclick="applyPerturbationPreset('syk')" id="preset-syk" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Dectin-1 Syk Inhib.</button>
           <button onclick="applyPerturbationPreset('sting')" id="preset-sting" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">MΦ STING⁻/⁻</button>
           <button onclick="applyPerturbationPreset('vx765')" id="preset-vx765" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">Caspase-1 Inhib.</button>
           <button onclick="applyPerturbationPreset('unprimed')" id="preset-unprimed" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 hover:border-rose-500/50 transition">No Sig-1 Priming</button>
@@ -344,13 +345,31 @@
             <p id="desc-nk" class="text-[9.5px] text-slate-400 truncate">IL-12 + IL-18 → IFN-γ return</p>
           </div>
 
-          <!-- 6. CD4+ T Cell -->
+          <!-- 6. CD4+ Th17 (Antifungal) -->
           <div class="px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-800/80">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-slate-200">6. CD4⁺ T Cell</span>
-              <span id="status-tcell" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Th1 + Th17</span>
+              <span class="text-[10px] font-semibold text-slate-200">6. CD4⁺ Th17 (Antifungal)</span>
+              <span id="status-th17" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">RORγt / IL-17A</span>
             </div>
-            <p id="desc-tcell" class="text-[9.5px] text-slate-400 truncate">T-bet (IFN-γ) &amp; RORγt (IL-17A)</p>
+            <p id="desc-th17" class="text-[9.5px] text-slate-400 truncate">CARD9 IL-23 + IL-6/1β → Th17</p>
+          </div>
+
+          <!-- 7. CD4+ Th1 (Intracellular) -->
+          <div class="px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-slate-200">7. CD4⁺ Th1 (Intracellular)</span>
+              <span id="status-th1" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">T-bet / IFN-γ</span>
+            </div>
+            <p id="desc-th1" class="text-[9.5px] text-slate-400 truncate">IL-12 → STAT4 / T-bet active</p>
+          </div>
+
+          <!-- 8. Macrophage NFAT (Syk-Ca2+) -->
+          <div class="px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-slate-200">8. MΦ NFAT (Syk–Ca²⁺)</span>
+              <span id="status-nfat" class="px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ACTIVE</span>
+            </div>
+            <p id="desc-nfat" class="text-[9.5px] text-slate-400 truncate">PLCγ2 / Ca²⁺ / Calcineurin</p>
           </div>
         </div>
       </details>
@@ -651,8 +670,83 @@
           pos: [-7.6, -1.4, 6.8],
           radius: 0.66,
           ptm: 'Tandem SH2 HemITAM Bridging & Tyr525/526 Autophospho',
-          mechanism: 'Syk bridges two phosphorylated Dectin-1 hemITAMs, unlocking its kinase domain to phosphorylate PLCγ2 and PKCδ.',
-          crosstalkRole: 'Splits Dectin-1 signaling into PKCδ–CARD9 (NF-κB) and Ca²⁺–Calcineurin (NFAT).'
+          mechanism: 'Syk bridges two phosphorylated Dectin-1 hemITAMs, bifurcating signaling into two branches: (1) PKCδ → CARD9–BCL10–MALT1 (NF-κB & c-Rel/IL-23) and (2) PLCγ2 → Ca²⁺/Calcineurin → NFAT.',
+          crosstalkRole: 'Proximal bifurcation hub: Syk inhibition blocks both branches, whereas CARD9⁻/⁻ selectively blocks CBM/NF-κB/IL-23 while sparing PLCγ2/NFAT.'
+        },
+        {
+          id: 'pkcd',
+          name: 'PKCδ (Protein Kinase C-delta)',
+          shortLabel: 'PKCδ',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (CARD9 Branch)',
+          shape: 'kinase',
+          keyNode: false,
+          pos: [-5.6, -0.9, 5.2],
+          radius: 0.58,
+          ptm: 'CARD9 Thr231 Phosphorylation',
+          mechanism: 'Activated downstream of Syk, PKCδ directly phosphorylates CARD9 on Thr231 to relieve autoinhibition and nucleate the CBM signalosome.',
+          crosstalkRole: 'Commits Dectin-1 signaling into the CARD9-dependent pro-inflammatory and Th17-polarizing branch.'
+        },
+        {
+          id: 'card9_cbm',
+          name: 'CARD9–BCL10–MALT1 (CBM Complex)',
+          shortLabel: 'CARD9–BCL10–MALT1',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (Antifungal Signalosome)',
+          shape: 'adaptor',
+          keyNode: true,
+          pos: [-3.8, -1.2, 3.6],
+          radius: 0.72,
+          ptm: 'Filamentous BCL10 Polymerization & MALT1 Scaffolding',
+          mechanism: 'Phosphorylated CARD9 nucleates BCL10 filaments and MALT1 paracaspase, driving both canonical IKK/NF-κB (TNF-α, IL-6, CXCL8, pro-IL-1β) AND c-Rel-dependent IL23A transcription.',
+          crosstalkRole: 'Essential for antifungal IL-23 and Th17 immunity; CARD9⁻/⁻ abolishes IL-23/Th17 (and collapses fungal NF-κB) while leaving Syk → PLCγ2 → NFAT intact.'
+        },
+        {
+          id: 'card9_crel',
+          name: 'CARD9 / c-Rel (IL23A & IL12B Locus)',
+          shortLabel: 'CARD9 / c-Rel (IL-23)',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Macrophage Nucleus (Chromatin)',
+          shape: 'promoter',
+          keyNode: true,
+          pos: [-1.8, -4.2, 2.2],
+          radius: 0.62,
+          ptm: 'MALT1-Dependent RelB Cleavage & c-Rel Nuclear Recruitment',
+          mechanism: 'CARD9–BCL10–MALT1 selectively activates c-Rel dimers on the IL23A (p19) promoter to sustain high-level IL-23 secretion.',
+          crosstalkRole: 'Explains why CARD9 deficiency specifically impairs IL-23-driven Th17 antifungal host defense.'
+        },
+        {
+          id: 'plcg2_ca',
+          name: 'PLCγ2 / Ca²⁺ / Calcineurin',
+          shortLabel: 'PLCγ2 / Ca²⁺',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol (CARD9-Independent Branch)',
+          shape: 'kinase',
+          keyNode: true,
+          pos: [-6.2, -3.4, 5.4],
+          radius: 0.6,
+          ptm: 'IP3-Gated ER Ca²⁺ Release & Calcineurin Phosphatase Activation',
+          mechanism: 'Syk directly phosphorylates PLCγ2 independently of CARD9, generating IP3 to trigger cytosolic Ca²⁺ elevation and Calcineurin activation.',
+          crosstalkRole: 'Remains active in CARD9⁻/⁻ macrophages, demonstrating true signal bifurcation downstream of Syk.'
+        },
+        {
+          id: 'nfat',
+          name: 'NFAT (Calcineurin-Activated)',
+          shortLabel: 'NFAT (CARD9-Indep.)',
+          pathway: 'dectin1',
+          cellType: 'Macrophage (MΦ)',
+          compartment: 'Cytosol → Nucleus',
+          shape: 'tf',
+          keyNode: true,
+          pos: [-4.0, -5.2, 3.6],
+          radius: 0.64,
+          ptm: 'Calcineurin Dephosphorylation & Nuclear Import',
+          mechanism: 'Dephosphorylated by Calcineurin downstream of Syk → PLCγ2/Ca²⁺, NFAT translocates into the nucleus independently of CARD9.',
+          crosstalkRole: 'Stays green/active during CARD9⁻/⁻, but is extinguished by proximal Syk inhibition.'
         },
         {
           id: 'pkcd',
@@ -1064,8 +1158,8 @@
         },
         {
           id: 'gene_il12_23',
-          name: 'IL12B / IL23A Gene Loci',
-          shortLabel: 'IL12B / IL23A',
+          name: 'IL12B (IL-12p70) Gene Locus',
+          shortLabel: 'IL12B (IL-12p70)',
           pathway: 'shared',
           cellType: 'Macrophage (MΦ)',
           compartment: 'Macrophage Nucleus (Chromatin)',
@@ -1073,9 +1167,9 @@
           keyNode: false,
           pos: [-0.4, -7.2, -1.2],
           radius: 0.62,
-          ptm: 'p40 Subunit Pairing with p35 (IL-12) or p19 (IL-23)',
-          mechanism: 'NF-κB and AP-1 induce IL-12p70 (Th1/NK driver), whereas Dectin-1 NFAT + NF-κB strongly bias IL-23p19/p40 (Th17 driver).',
-          crosstalkRole: 'Instructs NK cells and naive CD4+ T cells on the class of pathogen encountered.'
+          ptm: 'NF-κB / AP-1 / IRF-Driven p35 + p40 Transcription',
+          mechanism: 'Canonical NF-κB and AP-1 induce bioactive IL-12p70 (p35/p40) to instruct NK cell IFN-γ and CD4+ Th1 differentiation.',
+          crosstalkRole: 'Drives Type 1 immunity via IL-12 secretion.'
         },
         {
           id: 'gene_ifnb',
@@ -1156,18 +1250,18 @@
         },
         {
           id: 'sec_il23_il6',
-          name: 'Secreted IL-23 & IL-6',
-          shortLabel: 'Secreted IL-23 / IL-6',
-          pathway: 'shared',
+          name: 'Secreted IL-23 (CARD9-Dependent)',
+          shortLabel: 'Secreted IL-23',
+          pathway: 'dectin1',
           cellType: 'Macrophage → Extracellular Space',
           compartment: 'Secretory Membrane Rim (Back-Right)',
           shape: 'cytokine',
           keyNode: true,
           pos: [9.8, 6.0, -8.4],
-          radius: 0.7,
-          ptm: 'Dectin-1 / NF-κB Co-Regulated Cytokine Export',
-          mechanism: 'IL-23 (p19/p40) and IL-6 are secreted strongly during fungal Dectin-1 and bacterial TLR4 stimulation.',
-          crosstalkRole: 'Synergizes with IL-1β on Naive CD4+ T cells to activate STAT3 and RORγt for Th17 differentiation.'
+          radius: 0.72,
+          ptm: 'CARD9 / c-Rel-Licensed p19/p40 Heterodimer Export',
+          mechanism: 'Bioactive IL-23 (p19/p40) exported across the extracellular space to stabilize and expand Th17 cells.',
+          crosstalkRole: 'Directly depends on macrophage CARD9 → c-Rel; CARD9⁻/⁻ abolishes IL-23 and collapses CD4+ Th17 polarization.'
         },
 
         // =========================================================================
@@ -1437,9 +1531,9 @@
         },
         {
           id: 'tc_il23r_1r',
-          name: 'T Cell IL-23R / IL-6R / IL-1R1',
-          shortLabel: 'IL-23R / IL-6R / IL-1R1',
-          pathway: 'shared',
+          name: 'T Cell IL-23R / IL-1R1',
+          shortLabel: 'T Cell IL-23R / IL-1R1',
+          pathway: 'dectin1',
           cellType: 'Naive CD4⁺ T Cell',
           compartment: 'Plasma Membrane (Right Side)',
           shape: 'receptor',
@@ -1447,24 +1541,24 @@
           keyNode: true,
           pos: [16.8, 8.6, -9.8],
           radius: 0.68,
-          ptm: 'gp130/IL-23R JAK2/STAT3 + IL-1R1 MyD88 Co-Signaling',
-          mechanism: 'Integrates Dectin-1/TLR4-induced IL-23 & IL-6 with NLRP3 inflammasome-cleaved IL-1β.',
-          crosstalkRole: 'Demonstrates how fungal/bacterial PRRs and NLRP3 cooperate to instruct adaptive Th17 immunity.'
+          ptm: 'IL-23R JAK2/STAT3 + IL-1R1 MyD88 Co-Signaling',
+          mechanism: 'Integrates CARD9-driven macrophage IL-23 with NLRP3 inflammasome-cleaved IL-1β.',
+          crosstalkRole: 'Requires macrophage CARD9-dependent IL-23 to drive RORγt and Th17 antifungal effector function.'
         },
         {
           id: 'tc_th17',
           name: 'STAT3 / RORγt → Th17 (IL-17A / IL-22)',
           shortLabel: 'Th17 (RORγt / IL-17A)',
-          pathway: 'shared',
+          pathway: 'dectin1',
           cellType: 'Naive CD4⁺ T Cell',
           compartment: 'T Cell Nucleus & Effector',
           shape: 'effector',
           keyNode: true,
           pos: [21.6, 10.2, -11.2],
-          radius: 0.74,
+          radius: 0.76,
           ptm: 'STAT3 Tyr705 Phospho → RORC (RORγt) Transcription',
-          mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A, IL-17F, and IL-22 secretion for mucosal neutrophil recruitment and barrier repair.',
-          crosstalkRole: 'Requires BOTH IL-23/IL-6 AND inflammasome IL-1β for stable Th17 polarization.'
+          mechanism: 'Phosphorylated STAT3 plus IL-1R1 signaling induces RORγt, driving IL-17A, IL-17F, and IL-22 secretion for mucosal neutrophil recruitment and antifungal barrier immunity.',
+          crosstalkRole: 'Collapses when macrophage CARD9 is knocked out due to loss of IL-23 secretion.'
         }
       ],
       edges: [
@@ -1478,16 +1572,16 @@
         { id: 'e_tlr4_7', source: 'lps', target: 'cd14', pathway: 'tlr4', type: 'activate' },
         { id: 'e_tlr4_8', source: 'cd14', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
         { id: 'e_tlr4_9', source: 'tlr4_surf', target: 'endo_tlr4', pathway: 'tlr4', type: 'translocate' },
-        { id: 'e_tlr4_10', source: 'endo_tlr4', target: 'tram_trif', pathway: 'tlr4', type: 'activate' },
-        { id: 'e_tlr4_11', source: 'tram_trif', target: 'traf3', pathway: 'tlr4', type: 'activate' },
-
-        // --- PRR 2: DECTIN-1 (Emerald) ---
+        // --- PRR 2: DECTIN-1 (Emerald — Split CARD9 vs PLCγ2/NFAT Branches) ---
         { id: 'e_dec_1', source: 'beta_glucan', target: 'dectin1', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_2', source: 'dectin1', target: 'syk', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_3', source: 'syk', target: 'pkcd', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_4', source: 'pkcd', target: 'card9_cbm', pathway: 'dectin1', type: 'activate' },
         { id: 'e_dec_5', source: 'card9_cbm', target: 'mf_ikk', pathway: 'dectin1', type: 'activate' },
-        { id: 'e_dec_6', source: 'syk', target: 'nfat', pathway: 'dectin1', type: 'translocate' },
+        { id: 'e_dec_5b', source: 'card9_cbm', target: 'card9_crel', pathway: 'dectin1', type: 'translocate' },
+        { id: 'e_dec_5c', source: 'card9_crel', target: 'sec_il23_il6', pathway: 'dectin1', type: 'secrete' },
+        { id: 'e_dec_6a', source: 'syk', target: 'plcg2_ca', pathway: 'dectin1', type: 'activate' },
+        { id: 'e_dec_6b', source: 'plcg2_ca', target: 'nfat', pathway: 'dectin1', type: 'translocate' },
 
         // --- PRR 3: NLRP3 INFLAMMASOME (Rose — Full 2-Signal Cascade) ---
         { id: 'e_nlr_1', source: 'mf_nfkb', target: 'gene_nlrp3_prime', pathway: 'nlrp3', type: 'activate' },
@@ -1526,12 +1620,10 @@
 
         { id: 'e_sh_9', source: 'mf_nfkb', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
         { id: 'e_sh_10', source: 'mkk_ap1', target: 'gene_il12_23', pathway: 'shared', type: 'activate' },
-        { id: 'e_sh_11', source: 'nfat', target: 'gene_il12_23', pathway: 'dectin1', type: 'activate' },
 
         { id: 'e_sh_12', source: 'gene_tnf_il6', target: 'sec_tnf', pathway: 'shared', type: 'secrete' },
         { id: 'e_sh_13', source: 'gene_tnf_il6', target: 'sec_cxcl8', pathway: 'shared', type: 'secrete' },
         { id: 'e_sh_14', source: 'gene_il12_23', target: 'sec_il12', pathway: 'shared', type: 'secrete' },
-        { id: 'e_sh_15', source: 'gene_il12_23', target: 'sec_il23_il6', pathway: 'shared', type: 'secrete' },
 
         // --- EXTRACELLULAR PARACRINE BRIDGES TO 5 RESPONDER CELLS ---
         { id: 'e_para_ec_tnf', source: 'sec_tnf', target: 'ec_tnfr1', pathway: 'shared', type: 'paracrine', cytokineColor: 0xf59e0b },
@@ -1558,9 +1650,9 @@
 
         { id: 'e_para_tc_il12', source: 'sec_il12', target: 'tc_il12r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x818cf8 },
         { id: 'e_tc_1', source: 'tc_il12r', target: 'tc_th1', pathway: 'shared', type: 'translocate' },
-        { id: 'e_para_tc_il23', source: 'sec_il23_il6', target: 'tc_il23r_1r', pathway: 'shared', type: 'paracrine', cytokineColor: 0x10b981 },
+        { id: 'e_para_tc_il23', source: 'sec_il23_il6', target: 'tc_il23r_1r', pathway: 'dectin1', type: 'paracrine', cytokineColor: 0x10b981 },
         { id: 'e_para_tc_il1b', source: 'sec_il1b_18', target: 'tc_il23r_1r', pathway: 'nlrp3', type: 'paracrine', cytokineColor: 0xf43f5e },
-        { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'shared', type: 'translocate' }
+        { id: 'e_tc_2', source: 'tc_il23r_1r', target: 'tc_th17', pathway: 'dectin1', type: 'translocate' }
       ]
     };
 
@@ -1649,6 +1741,11 @@
           // Gate 3: Mature IL-1β/IL-18 requires Caspase-1 cleavage AND open N-GSDMD pores
           if (edge.target === 'sec_il1b_18') {
             if (!activeNodes.has('caspase1') || !activeNodes.has('gsdmd_pore')) continue;
+          }
+
+          // Gate 4: CD4+ Th17 polarization requires CARD9-dependent IL-23 (even if IL-1β is present)
+          if (edge.target === 'tc_th17') {
+            if (!activeNodes.has('sec_il23_il6')) continue;
           }
 
           if (!activeEdges.has(edge.id)) {
@@ -2646,27 +2743,39 @@
         'Starved of IL-12 / IL-18'
       );
 
-      const th1 = has('tc_th1');
-      const th17 = has('tc_th17');
-      const tcBadge = document.getElementById('status-tcell');
-      const tcDesc = document.getElementById('desc-tcell');
-      if (th1 && th17) {
-        tcBadge.textContent = 'Th1 + Th17';
-        tcBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        tcDesc.textContent = 'T-bet (IFN-γ) & RORγt (IL-17A)';
-      } else if (th1) {
-        tcBadge.textContent = 'Th1 ONLY';
-        tcBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
-        tcDesc.textContent = 'IL-12 → STAT4 / T-bet active';
-      } else if (th17) {
-        tcBadge.textContent = 'Th17 ONLY';
-        tcBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        tcDesc.textContent = 'IL-23/6/1β → RORγt active';
-      } else {
-        tcBadge.textContent = 'NAIVE (Th0)';
-        tcBadge.className = 'px-1.5 py-0.2 rounded text-[8.5px] font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        tcDesc.textContent = 'No polarizing cytokines';
-      }
+      // 6. CD4+ Th17 (Antifungal — CARD9 / IL-23 Dependent)
+      setStatusCard(
+        'status-th17',
+        'desc-th17',
+        has('tc_th17'),
+        'RORγt / IL-17A',
+        has('sec_il1b_18') ? 'CARD9 IL-23 + IL-1β → Th17' : 'CARD9 IL-23 → STAT3/RORγt',
+        'BLOCKED (NO IL-23)',
+        'Lost CARD9 → IL-23 (Fungal risk!)'
+      );
+
+      // 7. CD4+ Th1 (Intracellular — IL-12 / STAT4 / T-bet)
+      setStatusCard(
+        'status-th1',
+        'desc-th1',
+        has('tc_th1'),
+        'T-bet / IFN-γ',
+        'IL-12 → STAT4 / T-bet active',
+        'INACTIVE',
+        'Starved of macrophage IL-12'
+      );
+
+      // 8. Macrophage NFAT (Syk-Ca2+ CARD9-Independent Branch)
+      setStatusCard(
+        'status-nfat',
+        'desc-nfat',
+        has('nfat'),
+        'ACTIVE',
+        appState.knockedOutIds.has('card9_cbm') ? 'Spared in CARD9⁻/⁻ (Syk→PLCγ2)' : 'PLCγ2 / Ca²⁺ / Calcineurin',
+        'BLOCKED',
+        'Syk / PLCγ2 Ca²⁺ flux halted'
+      );
+    }
     }
 
     function setStatusCard(badgeId, descId, isActive, onLabel, onText, offLabel, offText) {
@@ -3064,6 +3173,7 @@
         myd88: 'myd88',
         cd14: 'cd14',
         card9: 'card9_cbm',
+        syk: 'syk',
         sting: 'golgi_sting',
         vx765: 'caspase1',
         unprimed: 'gene_nlrp3_prime',
@@ -3084,7 +3194,7 @@
     }
 
     function updatePerturbationButtons() {
-      ['wt', 'myd88', 'cd14', 'card9', 'sting', 'vx765', 'unprimed', 'tnfr1', 'jak'].forEach(p => {
+      ['wt', 'myd88', 'cd14', 'card9', 'syk', 'sting', 'vx765', 'unprimed', 'tnfr1', 'jak'].forEach(p => {
         const btn = document.getElementById(`preset-${p}`);
         if (!btn) return;
         const spanClass = p === 'wt' ? 'col-span-2 ' : '';
