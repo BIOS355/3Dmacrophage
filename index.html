@@ -130,7 +130,7 @@
           </span>
         </div>
         <p class="text-[10px] text-slate-400 hidden lg:block">
-          Scroll zoom to cursor • Right-drag / WASD pan • Double-click protein to focus • <span class="mono text-slate-300">H</span> Hide UI • <span class="mono text-slate-300">R</span> Reset
+          Scroll zoom to cursor • Arrow pad / Right-drag / WASD pan • Double-click protein to focus • <span class="mono text-slate-300">H</span> Hide UI
         </p>
       </div>
     </div>
@@ -165,6 +165,11 @@
       <!-- Knockout Click Mode -->
       <button id="btn-ko-mode" onclick="toggleKnockoutMode()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-rose-500/60 hover:text-rose-300 transition">
         <span id="ko-mode-label">KO Click: Off</span>
+      </button>
+
+      <!-- Left-Drag Mode Toggle (Rotate vs Pan Canvas) -->
+      <button id="btn-drag-pan" onclick="togglePanDragMode()" title="Switch left-click / 1-finger drag between Rotate and Move (Pan) Canvas" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-indigo-500/60 hover:text-indigo-200 transition">
+        <span id="drag-pan-label">Drag: Rotate</span>
       </button>
 
       <!-- Reset Camera -->
@@ -408,6 +413,69 @@
       </details>
     </div>
   </aside>
+
+  <!-- ON-SCREEN 4-WAY CANVAS PAN CONTROLLER (MOVE UP / DOWN / LEFT / RIGHT) -->
+  <div
+    id="canvas-pan-pad"
+    style="left: 286px; bottom: 56px;"
+    title="Move / Pan Entire 3D Canvas (Click or hold arrows, or use WASD / Arrow Keys)"
+    class="drawer-transition fixed z-20 flex flex-col items-center gap-0.5 p-1.5 rounded-2xl bg-slate-950/85 hover:bg-slate-950/95 backdrop-blur-md border border-slate-800/95 shadow-2xl select-none"
+  >
+    <button
+      onpointerdown="startUiPan('up', event)"
+      onpointerup="stopUiPan('up')"
+      onpointerleave="stopUiPan('up')"
+      onpointercancel="stopUiPan('up')"
+      aria-label="Move Canvas Up"
+      title="Move Canvas Up (W / ↑)"
+      class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-indigo-600 active:bg-indigo-500 text-slate-200 hover:text-white border border-slate-700/90 flex items-center justify-center text-xs font-bold transition touch-none"
+    >
+      ▲
+    </button>
+    <div class="flex items-center gap-0.5">
+      <button
+        onpointerdown="startUiPan('left', event)"
+        onpointerup="stopUiPan('left')"
+        onpointerleave="stopUiPan('left')"
+        onpointercancel="stopUiPan('left')"
+        aria-label="Move Canvas Left"
+        title="Move Canvas Left (A / ←)"
+        class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-indigo-600 active:bg-indigo-500 text-slate-200 hover:text-white border border-slate-700/90 flex items-center justify-center text-xs font-bold transition touch-none"
+      >
+        ◀
+      </button>
+      <button
+        onclick="flyToCamera('overview')"
+        aria-label="Re-center Canvas"
+        title="Re-center 3D Canvas (R)"
+        class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center text-[11px] font-bold transition"
+      >
+        ⌖
+      </button>
+      <button
+        onpointerdown="startUiPan('right', event)"
+        onpointerup="stopUiPan('right')"
+        onpointerleave="stopUiPan('right')"
+        onpointercancel="stopUiPan('right')"
+        aria-label="Move Canvas Right"
+        title="Move Canvas Right (D / →)"
+        class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-indigo-600 active:bg-indigo-500 text-slate-200 hover:text-white border border-slate-700/90 flex items-center justify-center text-xs font-bold transition touch-none"
+      >
+        ▶
+      </button>
+    </div>
+    <button
+      onpointerdown="startUiPan('down', event)"
+      onpointerup="stopUiPan('down')"
+      onpointerleave="stopUiPan('down')"
+      onpointercancel="stopUiPan('down')"
+      aria-label="Move Canvas Down"
+      title="Move Canvas Down (S / ↓)"
+      class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-indigo-600 active:bg-indigo-500 text-slate-200 hover:text-white border border-slate-700/90 flex items-center justify-center text-xs font-bold transition touch-none"
+    >
+      ▼
+    </button>
+  </div>
 
   <!-- BOTTOM CAMERA BAR REOPEN FLOATING PILL -->
   <button
@@ -1672,6 +1740,7 @@
       labelMode: 'key',
       pulseEnabled: true,
       koClickMode: false,
+      panDragMode: false,
       activeScenario: 'all',
       activePreset: 'wt',
       activeCameraPreset: 'overview',
@@ -1787,6 +1856,18 @@
       const rightPill = document.getElementById('right-reopen-pill');
       const bottomBar = document.getElementById('bottom-camera-bar');
       const bottomPill = document.getElementById('bottom-reopen-pill');
+      const panPad = document.getElementById('canvas-pan-pad');
+      const isNarrow = window.innerWidth < 640;
+
+      if (panPad) {
+        if (appState.zenMode) {
+          panPad.style.left = '12px';
+          panPad.style.bottom = '12px';
+        } else {
+          panPad.style.left = (appState.leftCollapsed || isNarrow) ? '12px' : '286px';
+          panPad.style.bottom = appState.bottomCollapsed ? '52px' : '56px';
+        }
+      }
 
       if (appState.zenMode) {
         topBar.style.transform = 'translateY(-120%)';
@@ -1913,6 +1994,7 @@
     };
 
     const keysPressed = new Set();
+    const uiPanDirs = new Set();
 
     // Dedicated sector & responder camera presets for the 360-degree layout
     const CAMERA_PRESETS = {
@@ -3255,6 +3337,13 @@
       window.addEventListener('keyup', (e) => {
         keysPressed.delete(e.key.toLowerCase());
       });
+      window.addEventListener('pointerup', () => {
+        uiPanDirs.clear();
+      });
+      window.addEventListener('blur', () => {
+        keysPressed.clear();
+        uiPanDirs.clear();
+      });
 
       window.addEventListener('resize', onWindowResize);
     }
@@ -3414,6 +3503,58 @@
       }
     }
 
+    function togglePanDragMode() {
+      appState.panDragMode = !appState.panDragMode;
+      const btn = document.getElementById('btn-drag-pan');
+      const lbl = document.getElementById('drag-pan-label');
+      if (controls) {
+        controls.mouseButtons.LEFT = appState.panDragMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+        controls.touches.ONE = appState.panDragMode ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+      }
+      if (appState.panDragMode) {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-600 text-white border border-indigo-400 shadow-md transition';
+        lbl.textContent = 'Drag: Pan';
+      } else {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-indigo-500/60 hover:text-indigo-200 transition';
+        lbl.textContent = 'Drag: Rotate';
+      }
+    }
+
+    function nudgeCanvasScreenSpace(dx, dy) {
+      if (!camera || !controls) return;
+      camera.updateMatrixWorld();
+      const right = new THREE.Vector3();
+      const up = new THREE.Vector3();
+      camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
+      const offset = new THREE.Vector3()
+        .addScaledVector(right, dx)
+        .addScaledVector(up, dy);
+      if (offset.lengthSq() > 0) {
+        cameraAnim.active = false;
+        camera.position.add(offset);
+        controls.target.add(offset);
+      }
+    }
+
+    function startUiPan(dir, event) {
+      if (event) event.preventDefault();
+      uiPanDirs.add(dir);
+      // Immediate crisp nudge on single tap, followed by smooth continuous glide while held
+      const step = 1.6;
+      if (dir === 'up') nudgeCanvasScreenSpace(0, step);
+      if (dir === 'down') nudgeCanvasScreenSpace(0, -step);
+      if (dir === 'left') nudgeCanvasScreenSpace(-step, 0);
+      if (dir === 'right') nudgeCanvasScreenSpace(step, 0);
+    }
+
+    function stopUiPan(dir) {
+      if (dir) {
+        uiPanDirs.delete(dir);
+      } else {
+        uiPanDirs.clear();
+      }
+    }
+
     function onWindowResize() {
       if (!renderer || !camera || !labelRenderer) return;
       const width = container.clientWidth || window.innerWidth;
@@ -3422,6 +3563,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
       labelRenderer.setSize(width, height);
+      applyDrawerVisualStates();
     }
 
     Object.assign(window, {
@@ -3434,6 +3576,9 @@
       setLabelMode,
       togglePulse,
       toggleKnockoutMode,
+      togglePanDragMode,
+      startUiPan,
+      stopUiPan,
       flyToCamera,
       setAllPathwaysMode,
       setPathwayMode,
@@ -3446,139 +3591,127 @@
 
     /**
      * ============================================================================
-     * 7. MAIN WEBGL + CSS2D ANIMATION LOOP
+     * 7. MAIN WEBGL + CSS2D ANIMATION LOOP & SAFE INITIALIZATION
      * ============================================================================
      */
     const clock = new THREE.Clock();
 
     function applyKeyboardPanning(delta) {
-      if (keysPressed.size === 0 || !camera || !controls) return;
+      if ((keysPressed.size === 0 && uiPanDirs.size === 0) || !camera || !controls) return;
       const panSpeed = 24 * delta;
-      const right = new THREE.Vector3();
-      const up = new THREE.Vector3();
-      camera.matrix.extractBasis(right, up, new THREE.Vector3());
+      let dx = 0;
+      let dy = 0;
+      if (keysPressed.has('w') || keysPressed.has('arrowup') || uiPanDirs.has('up')) dy += panSpeed;
+      if (keysPressed.has('s') || keysPressed.has('arrowdown') || uiPanDirs.has('down')) dy -= panSpeed;
+      if (keysPressed.has('d') || keysPressed.has('arrowright') || uiPanDirs.has('right')) dx += panSpeed;
+      if (keysPressed.has('a') || keysPressed.has('arrowleft') || uiPanDirs.has('left')) dx -= panSpeed;
 
-      const offset = new THREE.Vector3();
-      if (keysPressed.has('w') || keysPressed.has('arrowup')) offset.addScaledVector(up, panSpeed);
-      if (keysPressed.has('s') || keysPressed.has('arrowdown')) offset.addScaledVector(up, -panSpeed);
-      if (keysPressed.has('d') || keysPressed.has('arrowright')) offset.addScaledVector(right, panSpeed);
-      if (keysPressed.has('a') || keysPressed.has('arrowleft')) offset.addScaledVector(right, -panSpeed);
-
-      if (offset.lengthSq() > 0) {
-        cameraAnim.active = false;
-        camera.position.add(offset);
-        controls.target.add(offset);
-      }
+      nudgeCanvasScreenSpace(dx, dy);
     }
 
     function animate() {
       requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+
+      const delta = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
 
+      // Continuous keyboard (WASD / Arrows) & on-screen arrow pad panning
       applyKeyboardPanning(delta);
 
-      if (cameraAnim.active) {
-        camera.position.lerp(cameraAnim.targetPos, 0.075);
-        controls.target.lerp(cameraAnim.targetLook, 0.075);
+      // Smooth camera fly-to interpolation
+      if (cameraAnim.active && camera && controls) {
+        camera.position.lerp(cameraAnim.targetPos, 0.085);
+        controls.target.lerp(cameraAnim.targetLook, 0.085);
         if (
           camera.position.distanceTo(cameraAnim.targetPos) < 0.08 &&
           controls.target.distanceTo(cameraAnim.targetLook) < 0.08
         ) {
+          camera.position.copy(cameraAnim.targetPos);
+          controls.target.copy(cameraAnim.targetLook);
           cameraAnim.active = false;
         }
       }
 
-      if (ascSpeckWheelGroup && ascSpeckWheelGroup.visible) {
-        ascSpeckWheelGroup.rotation.z = elapsed * 1.8;
-        const pulseScale = 1 + Math.sin(elapsed * 4.2) * 0.1;
-        ascSpeckWheelGroup.scale.set(pulseScale, pulseScale, pulseScale);
-      }
+      if (controls) controls.update();
 
-      for (const kItem of kEffluxParticles) {
-        if (!kItem.mesh.visible) continue;
-        const t = (elapsed * 0.75 + kItem.offset) % 1;
-        kItem.mesh.position.set(
-          Math.sin(t * Math.PI * 2 + kItem.offset * 6) * 0.35,
-          0.4 + t * 2.2,
-          Math.cos(t * Math.PI * 2 + kItem.offset * 6) * 0.35
-        );
-        kItem.mesh.material.opacity = 1 - t;
-      }
-
-      if (gsdmdPoreGroup && gsdmdPoreGroup.visible) {
-        const s = 1 + Math.sin(elapsed * 4.5) * 0.12;
-        gsdmdPoreGroup.scale.set(s, 1, s);
-      }
-
-      for (const [nodeId, entry] of nodeMeshes.entries()) {
-        if (!entry.group.visible) continue;
-        if (appState.knockedOutIds.has(nodeId)) {
-          entry.koRing.rotation.z = elapsed * 1.5;
-        } else if (!nodeMap.get(nodeId).membraneAnchor) {
-          entry.coreMesh.rotation.y = Math.sin(elapsed * 0.7 + entry.group.position.x) * 0.22;
-        }
-        entry.selRing.lookAt(camera.position);
-      }
-
-      if (icamHaloMesh && icamHaloMesh.visible) {
-        const s = 1 + Math.sin(elapsed * 3.2) * 0.14;
-        icamHaloMesh.scale.set(s, s, s);
-      }
-      if (epiShieldMesh && epiShieldMesh.visible) {
-        epiShieldMesh.rotation.y = elapsed * 0.5;
-      }
-      if (m1HaloMesh && m1HaloMesh.visible) {
-        const s = 1 + Math.cos(elapsed * 3.0) * 0.14;
-        m1HaloMesh.scale.set(s, s, s);
-      }
-      if (neutHaloMesh && neutHaloMesh.visible) {
-        const s = 1 + Math.sin(elapsed * 3.5) * 0.14;
-        neutHaloMesh.scale.set(s, s, s);
-      }
-
+      // Animate signal pulses along active intracellular and paracrine edges
       if (appState.pulseEnabled) {
         for (const obj of edgeObjects.values()) {
           const isExtracellular = obj.edge.type === 'paracrine' || obj.edge.type === 'feedback';
-          const speed = isExtracellular ? 0.28 : (obj.edge.pathway === 'nlrp3' ? 0.52 : 0.44);
+          const speed = isExtracellular ? 0.24 : 0.38;
           for (const p of obj.pulses) {
             if (!p.mesh.visible) continue;
             const t = (elapsed * speed + p.offset) % 1;
             const pt = obj.curve.getPointAt(t);
-            if (isExtracellular) {
-              pt.y += Math.sin(elapsed * 2.8 + p.wobblePhase) * 0.2;
-              pt.z += Math.cos(elapsed * 2.5 + p.wobblePhase) * 0.2;
-            }
             p.mesh.position.copy(pt);
           }
         }
       }
 
-      controls.update();
-      renderer.render(scene, camera);
-      labelRenderer.render(scene, camera);
+      // Animate NLRP3-NEK7-ASC speck wheel & K+ efflux stream
+      if (ascSpeckWheelGroup && ascSpeckWheelGroup.visible) {
+        ascSpeckWheelGroup.rotation.z += delta * 1.4;
+      }
+
+      for (const k of kEffluxParticles) {
+        if (!k.mesh.visible) continue;
+        const progress = (elapsed * 0.85 + k.offset) % 1;
+        k.mesh.position.set(
+          Math.sin(elapsed * 4.5 + k.offset * 6.28) * 0.14,
+          -0.5 + progress * 2.4,
+          Math.cos(elapsed * 4.5 + k.offset * 6.28) * 0.14
+        );
+        k.mesh.material.opacity = 1 - progress * 0.72;
+      }
+
+      // Subtle breathing / rotation on active effector halos
+      const haloPulse = 1 + Math.sin(elapsed * 3.0) * 0.07;
+      if (gsdmdPoreGroup && gsdmdPoreGroup.visible) {
+        gsdmdPoreGroup.scale.set(haloPulse, 1, haloPulse);
+      }
+      if (icamHaloMesh && icamHaloMesh.visible) {
+        icamHaloMesh.scale.setScalar(haloPulse);
+      }
+      if (epiShieldMesh && epiShieldMesh.visible) {
+        epiShieldMesh.rotation.y += delta * 0.45;
+      }
+      if (m1HaloMesh && m1HaloMesh.visible) {
+        m1HaloMesh.rotation.z -= delta * 0.6;
+        m1HaloMesh.scale.setScalar(haloPulse);
+      }
+      if (neutHaloMesh && neutHaloMesh.visible) {
+        neutHaloMesh.scale.setScalar(haloPulse);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+      if (labelRenderer && scene && camera) {
+        labelRenderer.render(scene, camera);
+      }
     }
 
-    window.addEventListener('load', () => {
-      try {
-        validateGraphIntegrity();
-        initThreeScene();
-        renderPathwayFilterPanel();
-        updateSignal2UI();
-        sync3DVisualState();
-        renderInspectorDrawer();
-        applyDrawerVisualStates();
-        animate();
-      } catch (err) {
-        console.error('3D Immune Microenvironment Explorer error:', err);
-        const box = document.getElementById('runtime-error-box');
-        const msg = document.getElementById('runtime-error-msg');
-        if (box && msg) {
-          msg.textContent = err && err.message ? err.message : String(err);
-          box.classList.remove('hidden');
-        }
+    // Initialize application safely
+    try {
+      validateGraphIntegrity();
+      initThreeScene();
+      renderPathwayFilterPanel();
+      updateSignal2UI();
+      updateScenarioButtons();
+      updatePerturbationButtons();
+      sync3DVisualState();
+      renderInspectorDrawer();
+      applyDrawerVisualStates();
+      animate();
+    } catch (err) {
+      console.error('3D Explorer initialization error:', err);
+      const errBox = document.getElementById('runtime-error-box');
+      const errMsg = document.getElementById('runtime-error-msg');
+      if (errBox && errMsg) {
+        errMsg.textContent = err?.message || String(err);
+        errBox.classList.remove('hidden');
       }
-    });
+    }
   </script>
 </body>
 </html>
